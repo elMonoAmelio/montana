@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dos contra la montaña | MonkiSoft</title>
+<title>MONTANA | MonkiSoft</title>
 <meta name="robots" content="noindex">
 <meta name="author" content="MonkiSoft">
 <meta name="creator" content="MonkiSoft">
 <meta name="publisher" content="MonkiSoft">
 <link rel="icon" type="image/png" href="icono.png">
 <link rel="apple-touch-icon" href="icono.png">
-<meta name="apple-mobile-web-app-title" content="La montaña">
+<meta name="apple-mobile-web-app-title" content="MONTANA">
 <meta name="theme-color" content="#ffcf24">
-<meta property="og:title" content="Dos contra la montaña">
+<meta property="og:title" content="MONTANA">
 <meta property="og:description" content="Reparto del hogar en versión videojuego. MonkiSoft.">
 <meta property="og:image" content="https://elmonoamelio.github.io/montana/icono.png">
 <style>
@@ -32,9 +32,12 @@ button{cursor:pointer;min-height:44px;padding:6px 14px;border:3px solid var(--in
 <body>
 
 <style>
-header{padding:16px 0 12px;display:grid;grid-template-columns:auto 1fr auto;gap:8px 20px;align-items:center}
-@media(max-width:999px){header{grid-template-columns:1fr auto}h1{grid-column:1/-1}header p{line-height:1.05}}
-h1{font:400 clamp(20px,3.2vw,34px)/1.15 Arcade,monospace}
+header{padding:16px 0 14px;display:grid;grid-template-columns:auto 1fr auto;gap:8px 20px;align-items:center}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+nav button{padding:4px 12px;line-height:1}
+@media(max-width:999px){header{grid-template-columns:1fr}}
+@media(max-width:999px) and (min-width:561px){header{grid-template-columns:1fr auto}h1{grid-column:1/-1}}
+h1{font:400 clamp(32px,4vw,48px)/1 Arcade,monospace}
 .game{display:grid;gap:20px;align-items:start}
 .arena{position:sticky;top:0;z-index:5;background:var(--ink);border:4px solid var(--ink);box-shadow:8px 8px 0 rgb(23 18 31/.28)}
 .hud{display:grid;grid-template-columns:1fr 1fr;gap:4px;color:#fff;padding:6px}
@@ -62,32 +65,35 @@ canvas{display:block;image-rendering:pixelated}
 .tip{background:#fff;padding:8px 12px;min-height:70px;display:flex;gap:12px;align-items:center}
 .tip p{flex:1}.tip button{flex:none}
 .poke,.poke:hover{position:absolute;background:none;border:0;padding:0;min-height:0;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-@media(min-width:1000px){.game{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.arena{top:12px}.left{display:grid;gap:20px}.fighter input{font-size:28px}.fighter output{font-size:30px}}
-@media(min-width:1000px) and (min-height:860px){.left{position:sticky;top:12px}.arena{position:relative;top:0}}
-@media(max-width:999px){.left{display:contents}.lower{order:3}.arena{margin-inline:-16px;border-inline:0;box-shadow:none}.tip{font-size:18px;line-height:1.1;gap:8px;padding:6px 10px;min-height:74px}}
+@media(min-width:1000px){.game{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto 1fr}.left{grid-row:1/3;display:grid;gap:20px}.board,.panel{grid-column:2}.arena{top:12px}.fighter input{font-size:28px}.fighter output{font-size:30px}
+/* lista plegada: dos filas, escena con formulario y áreas con panel, a la misma altura */
+.folded{grid-template-rows:auto auto;align-items:stretch}.folded .left{display:contents}.folded .arena{position:relative;top:0;align-self:start}.folded .board{grid-template-rows:auto auto 1fr auto}.folded .lower,.folded .panel{grid-row:2}}
+@media(min-width:1280px){.folded .filters button{display:grid;place-content:center;justify-items:center;gap:8px}.folded .filters canvas{display:block}}
+@media(min-width:1000px) and (min-height:860px){.game:not(.folded) .left{position:sticky;top:12px}.game:not(.folded) .arena{position:relative;top:0}}
+@media(max-width:999px){.left{display:contents}.lower{order:3}.panel{order:4}.arena{margin-inline:-16px;border-inline:0;box-shadow:none}.tip{font-size:18px;line-height:1.1;gap:8px;padding:6px 10px;min-height:74px}}
 @media(max-width:560px){.fighter small{display:none}.hud{padding:4px 4px 5px}.bubble{max-width:47%;font-size:16px;padding:3px 7px}#shout{top:28%}.boss{grid-template-columns:auto 1fr;gap:3px 10px}.boss .gauge{grid-row:2;grid-column:1/-1}.boss small:last-child{text-align:right}.fighter{padding:4px 6px}.fighter input{font-size:20px}.fighter output{font-size:16px}}
 @media(max-width:999px) and (max-height:620px){.arena{position:static}}
 </style>
 <div class="wrap">
 <header>
-  <h1>Dos contra la montaña</h1>
-  <p>Reparto del hogar con 1 hijo</p>
-  <button id="helpBtn">Cómo funciona</button>
+  <h1>MONTANA</h1>
+  <p id="subtitle"></p>
+  <nav><button id="castBtn" data-t="castBtn"></button><button id="helpBtn" data-t="helpBtn"></button></nav>
 </header>
-<div class="game">
+<div class="game" id="game">
 <div class="left">
-<section class="arena" aria-label="Combate">
+<section class="arena" data-label="arena">
   <div class="hud">
-    <div class="fighter p1"><input id="nameP1" aria-label="Nombre de la persona 1" maxlength="18"><output id="pctP1"></output><div class="gauge"><i id="energyP1"></i></div><small id="infoP1"></small></div>
-    <div class="fighter p2"><input id="nameP2" aria-label="Nombre de la persona 2" maxlength="18"><output id="pctP2"></output><div class="gauge"><i id="energyP2"></i></div><small id="infoP2"></small></div>
-    <div class="boss"><small>Montaña de tareas</small><div class="gauge"><i id="bossBar"></i></div><small id="bossInfo"></small></div>
+    <div class="fighter p1"><input id="nameP1" maxlength="18"><output id="pctP1"></output><div class="gauge"><i id="energyP1"></i></div><small id="infoP1"></small></div>
+    <div class="fighter p2"><input id="nameP2" maxlength="18"><output id="pctP2"></output><div class="gauge"><i id="energyP2"></i></div><small id="infoP2"></small></div>
+    <div class="boss"><small data-t="mountainName"></small><div class="gauge"><i id="bossBar"></i></div><small id="bossInfo"></small></div>
   </div>
   <div class="stage">
     <canvas id="scene" width="320" height="180" role="img"></canvas>
-    <button class="poke" id="pokeMountain" aria-label="Pulsar la montaña" style="left:33%;top:38%;width:34%;height:46%"></button>
+    <button class="poke" id="pokeMountain" data-label="pokeMountain" style="left:33%;top:38%;width:34%;height:46%"></button>
     <button class="poke" id="pokeP1" style="left:4%;top:38%;width:25%;height:57%"></button>
     <button class="poke" id="pokeP2" style="left:71%;top:38%;width:25%;height:57%"></button>
-    <button class="poke" id="pokeKid" aria-label="Pulsar al peque" style="top:71%;width:10%;height:27%;translate:-50% 0"></button>
+    <div id="pokeKids"></div>
     <div class="bubble p1" id="sayP1"></div>
     <div class="bubble p2" id="sayP2"></div>
     <div id="shout" aria-hidden="true">VS</div>
@@ -95,7 +101,7 @@ canvas{display:block;image-rendering:pixelated}
   <div class="tip" id="tipBox"><p id="tip"></p><button id="tipBtn"></button></div>
 </section>
 <section class="sheet lower">
-  <h2>Quién carga con cada área</h2>
+  <h2 data-t="areasTitle"></h2>
   <div class="areas" id="areas"></div>
 </section>
 </div>
@@ -104,9 +110,12 @@ canvas{display:block;image-rendering:pixelated}
 .board{display:grid;gap:14px}
 h2{font-size:28px;line-height:1.1}
 .sheet{background:#fff;border:4px solid var(--ink);padding:14px}
-.filters{display:grid;grid-auto-rows:1fr;grid-template-columns:repeat(3,1fr);gap:8px}
+.filters{display:grid;grid-auto-rows:1fr;grid-template-columns:repeat(6,1fr);gap:8px}
+.filters button{grid-column:span 2}
+.filters button:nth-child(4):nth-last-child(2),.filters button:nth-child(5):last-child{grid-column:span 3}
 .filters button{padding:4px 6px;line-height:1}
-@media(max-width:560px){.filters{grid-template-columns:repeat(2,1fr)}}
+.filters canvas{display:none;width:38px;height:36px}
+@media(max-width:560px){.filters button{grid-column:span 3}.filters button:nth-child(5):last-child{grid-column:1/-1}}
 .filters button[aria-pressed=true],.weights button[aria-pressed=true]{background:var(--ink);color:#fff}
 .tasks{list-style:none;padding:0;background:#fff;border:4px solid var(--ink)}
 .tasks li{display:grid;grid-template-columns:32px 1fr auto;gap:8px 10px;align-items:center;padding:12px}
@@ -121,91 +130,314 @@ h2{font-size:28px;line-height:1.1}
 .owners [data-owner=p2][aria-pressed=true]{background:var(--p2);color:#fff}
 .owners [data-owner=shared][aria-pressed=true]{background:linear-gradient(105deg,var(--p1) 50%,var(--p2) 50%);color:#fff}
 .owners [data-owner=out][aria-pressed=true]{background:var(--out);color:#fff}
-.remove{grid-column:1/-1;justify-self:start;min-height:44px;border:0;padding:0;text-decoration:underline;background:none}
+.extras{grid-column:1/-1;display:flex;gap:20px}.extras button{min-height:44px;border:0;padding:0;text-decoration:underline;background:none}
 .add{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.add input,.add button{grid-column:1/-1}
+.add h2,.add input,.add button{grid-column:1/-1}
 .add input,.add select{min-height:44px;border:3px solid var(--ink);background:#fff;padding:6px 10px;width:100%}
+.add select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h4v2h2v2h2V2h2V0h4v2h-2v2h-2v2H8v2H6V6H4V4H2V2H0z' fill='%2317121f'/%3E%3C/svg%3E") right 12px center no-repeat;padding-right:34px}
 .solid{background:var(--ink);color:#fff}@media(hover:hover){.solid:hover{background:#443a55}}
+@media(max-width:400px){.tasks li{padding:12px 8px;gap:8px}.weights button{width:38px}}
+@media(max-width:340px){.tasks li{grid-template-columns:32px 1fr}.weights{grid-column:1/-1}.weights button{flex:1}}
 @media(max-width:560px){.owners{gap:4px}.owners button{font-size:17px;padding:2px 0}}
 </style>
-<section class="board" aria-label="Tareas">
-  <h2>¿Quién se la queda?</h2>
-  <p>Puntos por desgaste: 10 si es diaria o física, 4 si es semanal o mental, 1 si es puntual. Pulsa otra vez una opción para quitarla, o un filtro para plegar la lista.</p>
+<section class="board" data-label="tasksLabel">
+  <h2 data-t="question"></h2>
+  <p data-t="intro"></p>
   <div class="filters" id="filters"></div>
   <ul class="tasks" id="tasks"></ul>
   <form class="add sheet" id="addForm">
-    <h2>Añadir una tarea</h2>
-    <input id="newName" aria-label="Nombre de la tarea" placeholder="Llevar a natación" required maxlength="80">
-    <select id="newArea" aria-label="Área"></select>
-    <select id="newWeight" aria-label="Puntos"><option value="10">10, diaria o física</option><option value="4" selected>4, semanal o mental</option><option value="1">1, puntual</option></select>
-    <button class="solid">Echarla a la montaña</button>
+    <h2 data-t="addTitle"></h2>
+    <input id="newName" data-label="addName" required maxlength="80">
+    <select id="newArea" data-label="addArea"></select>
+    <select id="newWeight" data-label="addPoints"></select>
+    <button class="solid" data-t="addBtn"></button>
   </form>
+</section>
+<section class="sheet panel">
+  <div class="brand"><canvas id="brandLogo" width="30" height="30" aria-hidden="true"></canvas>MonkiSoft</div>
+  <div class="langs" id="langs" role="group" data-label="language"></div>
+  <button id="shareBtn" class="solid" data-t="shareBtn"></button>
+  <button id="soundBtn"></button>
+  <button id="resetBtn" data-t="resetBtn"></button>
 </section>
 </div>
 
 <style>
-.areas{display:grid;grid-template-columns:repeat(5,1fr);gap:16px 10px;margin-top:12px}
-@media(min-width:1000px) and (max-width:1319px),(max-width:760px){.areas{grid-template-columns:repeat(6,1fr)}.area{grid-column:span 2}.area:nth-child(n+4){grid-column:span 3}}
-@media(max-width:560px){.area{grid-column:span 3}.area:last-child{grid-column:1/-1}}
+.areas{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:16px 10px;margin-top:12px}
+@media(min-width:1000px) and (max-width:1319px),(max-width:760px){.areas{grid-auto-flow:row;grid-template-columns:repeat(6,1fr)}.area{grid-column:span 2}.area:nth-child(n+4),.area:first-child:nth-last-child(4),.area:first-child:nth-last-child(4)~.area{grid-column:span 3}}
+@media(max-width:560px){.area{grid-column:span 3}.area:last-child:nth-child(odd){grid-column:1/-1}}
+@media(max-width:340px){.areas .area{grid-column:1/-1}}
 .area{display:grid;grid-template-columns:28px 1fr;grid-template-rows:minmax(40px,auto) auto 1fr;gap:4px 6px;align-items:center}
 .split{grid-column:1/-1;height:20px;border:3px solid var(--ink);display:flex;background:#e6e2ec}
 .split i{height:100%}.split i:first-child{background:var(--p1)}.split i:last-child{background:var(--p2)}
-.area p{white-space:pre-line;grid-column:1/-1;font-size:18px;line-height:1.05}.area strong{hyphens:auto;line-height:1;font-size:17px}.areas .area canvas{width:28px;height:27px}
-footer{display:grid;grid-template-columns:auto 1fr;gap:16px 32px;align-items:center;padding:20px 0 32px}
-.actions{display:grid;grid-auto-rows:1fr;grid-template-columns:repeat(4,1fr);gap:10px}
-.actions button{padding:4px 6px;line-height:1}
-#linkBtn{grid-column:span 2}
-@media(max-width:999px){footer{grid-template-columns:1fr}}
-@media(max-width:760px){.actions{grid-template-columns:repeat(2,1fr)}}
-footer .brand{display:flex;align-items:center;gap:12px;font-size:28px;font-weight:700}
-#brandLogo{width:60px;height:60px}
-#notice{grid-column:1/-1;min-height:1.25em;font-weight:700}
+.area p{white-space:pre-line;grid-column:1/-1;font-size:18px;line-height:1.05}.area strong{line-height:1;font-size:17px}.areas .area canvas{width:28px;height:27px}
+.panel{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:space-between;align-items:center}
+.panel>button{padding:4px 6px;line-height:1;align-self:stretch}
+.brand{display:flex;align-items:center;gap:12px;font-size:28px;font-weight:700;line-height:1}
+#brandLogo{width:60px;height:60px;flex:none}
+@media(max-width:560px){.brand,.langs{grid-column:1/-1}.add select{grid-column:1/-1}}
+.langs{display:grid;grid-template-columns:repeat(3,1fr)}
+.langs button{padding:4px}.langs button+button{border-left:0}
+.langs button[aria-pressed=true]{background:var(--ink);color:#fff}
+#shareBtn{grid-column:1/-1}
+#notice{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));translate:-50% 0;z-index:9;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:#fff;border:3px solid #fff;padding:10px 16px;font-weight:700;line-height:1.1}
+#notice:empty{display:none}
+#share{width:min(460px,92vw)}
+#share[open]{display:grid;gap:18px}
+#share button{width:100%}
+#share p{font-size:19px;line-height:1.15;margin-top:6px}
+#share h3{font-size:22px;line-height:1;grid-column:1/-1}
+#receiveForm{display:grid;grid-template-columns:1fr auto;gap:8px;border-top:3px solid var(--ink);padding-top:16px}
+#receiveForm p{grid-column:1/-1;margin:0}
+#receiveLink{min-height:44px;width:100%;border:3px solid var(--ink);padding:6px 10px;background:#fff}
 dialog{margin:auto;max-height:92vh;overflow:auto;border:4px solid var(--ink);padding:20px;max-width:min(440px,92vw);background:#fff;color:var(--ink)}
 dialog::backdrop{background:rgb(23 18 31/.6)}
-dialog p{overflow-wrap:anywhere;white-space:pre-line;margin-bottom:16px;user-select:text}
-dialog div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+#dialog p{overflow-wrap:anywhere;white-space:pre-line;margin-bottom:16px;user-select:text}
+#dialog div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
 </style>
-<footer>
-  <span class="brand"><canvas id="brandLogo" width="30" height="30" aria-hidden="true"></canvas>MonkiSoft</span>
-  <div class="actions">
-    <button id="linkBtn" class="solid">Copiar enlace</button>
-    <button id="backupBtn">Guardar copia</button>
-    <button id="restoreBtn">Cargar copia</button>
-    <button id="copyBtn">Copiar resumen</button>
-    <button id="swapBtn">Cambiar personajes</button>
-    <button id="soundBtn"></button>
-    <button id="resetBtn">Empezar de cero</button>
-  </div>
-  <input type="file" id="restoreFile" accept=".json,application/json" aria-label="Archivo de copia" hidden>
-  <p id="notice" role="status"></p>
-</footer>
+<p id="notice" role="status"></p>
 </div>
-<dialog id="dialog"><p id="dialogText"></p><div><button id="dialogOk" class="solid"></button><button id="dialogClose">Cerrar</button></div></dialog>
+<style>
+#cast{width:min(820px,94vw);max-width:none;padding:16px}
+#cast[open]{display:grid;gap:12px}
+#cast h2{font-size:26px}
+#cast h3{font-size:20px;line-height:1;margin-bottom:6px}
+.castbody{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:start}
+.portrait{position:sticky;top:0;z-index:1;background:var(--sun);border:4px solid var(--ink);display:grid;justify-items:center}
+#portrait{width:100%;max-width:224px;aspect-ratio:112/124}
+#castOptions,#castHome{display:grid;gap:14px}
+.choices{display:grid;gap:6px;grid-template-columns:repeat(var(--cols),1fr)}
+.choices button{padding:4px;line-height:1}
+.choices button[aria-pressed=true]{background:var(--ink);color:#fff}
+.choices button.swatch,.choices button.swatch:hover{background:var(--c);padding:0}
+.choices button.swatch[aria-pressed=true]{box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 7px var(--ink)}
+.castfoot{position:sticky;bottom:-16px;z-index:2;background:#fff;border-top:3px solid var(--ink);margin:0 -16px -16px;padding:12px 16px}
+#castName{width:100%;min-height:44px;border:3px solid var(--ink);padding:6px 10px;background:#fff}
+@media(max-width:640px){#cast{padding:12px}.castfoot{margin:0 -12px -12px;padding:12px;bottom:-12px}.castbody{grid-template-columns:1fr}.portrait{top:-12px}#portrait{width:auto;height:168px}.choices.pairs{grid-template-columns:repeat(2,1fr)}}
+</style>
+<dialog id="cast" data-label="castBtn">
+  <h2 data-t="castBtn"></h2>
+  <div id="castHome"></div>
+  <div class="castbody">
+    <div class="portrait"><canvas id="portrait" width="112" height="124" role="img" data-label="preview"></canvas></div>
+    <div id="castOptions"></div>
+  </div>
+  <div class="choices castfoot" style="--cols:2"><button id="castRandom" data-t="random"></button><button id="castDone" class="solid" data-t="done"></button></div>
+</dialog>
+<dialog id="share" data-label="shareBtn">
+  <h2 data-t="shareBtn"></h2>
+  <section><button id="shareOurs" class="solid" data-t="shareOurs"></button><p data-t="shareOursNote"></p></section>
+  <section><button id="shareEmpty" data-t="shareEmpty"></button><p data-t="shareEmptyNote"></p></section>
+  <form id="receiveForm"><h3 data-t="shareReceive"></h3><input id="receiveLink" data-label="sharePlaceholder" autocomplete="off" required><button data-t="shareOpen"></button><p data-t="shareReceiveNote"></p></form>
+  <button id="shareClose" data-t="close"></button>
+</dialog>
+<dialog id="dialog"><p id="dialogText"></p><div><button id="dialogOk" class="solid"></button><button id="dialogClose" data-t="close"></button></div></dialog>
 
 <script>
 // Desarrollo: MonkiSoft
 {
 /* ---------- Datos ---------- */
 const STORAGE_KEY = "monkisoft_hogar_1hijo_v4"; // misma clave y mismos id que la v4: conserva lo guardado
-const HOGAR = "Hogar y Limpieza", COMIDAS = "Comidas", CRIANZA = "Crianza (1 Hijo)", MANTEN = "Mantenimiento y Plantas", GESTION = "Gestión y Logística";
+const HOGAR = "Hogar y Limpieza", COMIDAS = "Comidas", CRIANZA = "Crianza", MANTEN = "Mantenimiento y Plantas", GESTION = "Gestión y Logística";
+// Las claves son las que ya están guardadas en las partidas; lo que se lee en pantalla sale de TEXT con "text"
 const AREAS = {
-  [HOGAR]:   { icon: "bucket",   shout: "¡FRUS!",  lines: ["¿Quién ha dejado esto aquí?", "Fregona en mano.", "Esto estaba limpio hace diez minutos.", "Cuidado, que está mojado.", "He encontrado tres calcetines viudos.", "La pelusa ya tiene nombre.", "Limpio hoy, sucio mañana."] },
-  [COMIDAS]: { icon: "pot",      shout: "¡CLONC!", lines: ["¿Qué hay de cena? Pues eso.", "¡Marchando macarrones!", "Hoy toca nevera creativa.", "¿Verdura? La escondo en el puré.", "Que nadie toque, que quema.", "Cinco minutos y a la mesa.", "El táper es mi superpoder."] },
-  [CRIANZA]: { icon: "bear",     shout: "¡YUJU!",  lines: ["¿Dónde está el otro zapato?", "Cinco minutos y al baño.", "Un cuento más. Solo uno.", "Lávate los dientes. Sí, otra vez.", "No, el parque no cierra ahora mismo.", "¿Quién quiere peinarse? Nadie, vale.", "Abrigo, mochila y… ¡el abrigo!"] },
-  [MANTEN]:  { icon: "plant",    shout: "¡ÑIC!",   lines: ["Esto lo arreglo yo… creo.", "¿Y la llave del 10?", "Me ha sobrado un tornillo.", "La planta me mira mal.", "Con cinta americana aguanta.", "Lo vi en un vídeo, es facilísimo.", "¿Eso hacía ruido antes?"] },
-  [GESTION]: { icon: "envelope", shout: "¡RIIING!",lines: ["Su llamada es importante…", "¿Dónde está esa factura?", "La contraseña era… no.", "Falta un papel. Siempre falta uno.", "Vuelva usted mañana.", "Lo apunto o se me olvida.", "¿El seguro cubre esto?"] }
+  [HOGAR]: { icon: "bucket", text: "home" }, [COMIDAS]: { icon: "pot", text: "food" }, [CRIANZA]: { icon: "bear", text: "kids" },
+  [MANTEN]: { icon: "plant", text: "fix" }, [GESTION]: { icon: "envelope", text: "admin" }
 };
-const MOOD_LINES = {
-  idle: ["¿Empezamos?", "¡Eh, que hago cosquillas!", "¿Jugamos o qué?", "Esa montaña me está mirando.", "Yo caliento, tú reparte.", "¿Quién dijo miedo?", "Va, la primera es la que cuesta.", "A la de tres. Una…", "Traigo guantes y buena actitud.", "No muerde. Creo."],
-  ok: ["Así, sí.", "Hoy por ti, mañana por mí.", "Qué bien se nos da esto.", "Esto es ir a medias de verdad.", "Ni tuyo ni mío: nuestro.", "Podría acostumbrarme.", "Me queda energía para el postre.", "Que alguien nos haga una foto.", "Equilibrio nivel yogui.", "Sin discutir. Que conste."],
-  sweat: ["Uf, esto va subiendo.", "¿Me echas una mano?", "Esto no baja solo…", "¿Hace calor o soy yo?", "Tranqui, controlo. Más o menos.", "Otra más y me siento.", "Se me acumula el trabajo.", "No es queja, es un dato.", "¿Tú qué tal por ahí?", "Me falta un brazo."],
-  tired: ["Necesito un café. O tres.", "Cinco minutos sin hacer nada. Cinco.", "¿Ya es viernes?", "He entrado aquí a por algo…", "Mis ojeras tienen ojeras.", "Hoy ceno de pie, como siempre.", "¿Quién ha apagado mis pilas?", "Estoy en modo ahorro.", "Si me siento, no me levanto.", "Lo mío es agujeta de alma."],
-  ko: ["Que alguien me recoja a mí.", "No siento las piernas.", "Decidle a la lavadora que me rindo.", "¿Cuántos dedos hay? Siete.", "Veo estrellitas. Son monas.", "Dejadme aquí, el suelo está fresco.", "Pido cambio. ¡Cambio!", "Reiniciando… error.", "La montaña 1, yo 0.", "¿Dónde se firma la baja?"],
-  whistle: ["Fiu, fiu… no he visto nada.", "¿Quién, yo?", "Ahora iba, ahora iba.", "Justo lo iba a hacer.", "¿Eso era mío? Anda.", "Qué techo más bonito.", "Pensaba que ya estaba hecho.", "Mañana sin falta.", "Yo superviso, que también cansa.", "Me pillas atándome el zapato."],
-  sofa: ["¿Ayuda? ¿No? Genial.", "¡Que me tapas la tele!", "Un capítulo más y voy.", "El sofá me necesita.", "Estoy guardando el sitio.", "¿Me traes agua, ya que estás de pie?", "Es que se me enfría el cojín.", "Descansar también es una tarea.", "Te animo desde aquí. ¡Vamos!", "Ya si eso, luego."],
-  sleep: ["Zzz… cinco minutitos…", "Mmm… ¿ya es de día?", "No estoy… Zzz…", "Zzz… friego mañana…", "Shhh, que me despiertas.", "Zzz… cinco más…", "Sueño que ya está todo hecho.", "Zzz… eso le toca a… Zzz…", "Baja el volumen de la fregona.", "Zzz… macarrones… Zzz…"],
-  win: ["¡Chócala!", "¡Menudo equipo!", "¿Lo celebramos con pizza?", "¡Montaña, a tu casa!", "¡Lo hemos petado!", "Hoy friega el lavavajillas.", "¡Dos contra una y ganamos!", "Que conste en acta.", "Esto merece siesta.", "¡Otra, otra! No, es broma."]
+const ALL = "Todas", WEIGHTS = [1, 4, 10];
+/* ---------- Textos: castellano, catalán e inglés ---------- */
+const TEXT = {
+  es: {
+    person: n => `Persona ${n}`, kid: n => `Peque ${n}`, percent: n => `${n} %`,
+    subtitle: n => "Reparto del hogar" + (n ? ` con ${n} ${n === 1 ? "peque" : "peques"}` : ""),
+    castBtn: "Personajes y peques", helpBtn: "Cómo funciona", mountainName: "Montaña de tareas",
+    load: (pts, energy) => `${pts} puntos de carga. Energía: ${energy}`,
+    covered: "todo cubierto",
+    question: "¿Quién se la queda?", intro: "Puntos por desgaste: 10 si es diaria o física, 4 si es semanal o mental, 1 si es puntual. Pulsa otra vez una opción para quitarla, o un filtro para plegar la lista.",
+    all: "Todas", both: "A medias", notOurs: "Otros", weights: { 1: "Puntual", 4: "Semanal o mental", 10: "Diaria o física" },
+    split: "Separar por peque", join: "Juntar en una sola", remove: "Eliminar",
+    addTitle: "Añadir una tarea", addPlaceholder: "Llevar a natación", addName: "Nombre de la tarea", addArea: "Área", addPoints: "Puntos", addBtn: "Echarla a la montaña", added: name => `«${name}» está la primera de la lista.`,
+    areasTitle: "Quién carga con cada área", unassigned: "Sin repartir",
+    shareBtn: "Compartir", soundOn: "Sonido: sí", soundOff: "Sonido: no", resetBtn: "Empezar de cero", language: "Idioma", close: "Cerrar",
+    resetAsk: "Se borran el reparto, los nombres y las tareas que hayas añadido. Si quieres conservarlos, pulsa antes Compartir y guárdate el enlace.",
+    shareOurs: "Enviar nuestro reparto", shareOursNote: "Un enlace con vuestros nombres, tareas y personajes. Mándatelo también a ti: es tu copia de seguridad.",
+    shareEmpty: "Enviar el juego vacío", shareEmptyNote: "Para otra casa. No lleva ningún dato vuestro.",
+    shareReceive: "He recibido un enlace", shareReceiveNote: "Pégalo aquí para verlo en este aparato.", sharePlaceholder: "Pega el enlace", shareOpen: "Abrir",
+    copied: "Enlace copiado. Pégalo donde quieras.", copyByHand: link => `Copia este enlace:\n\n${link}`, nothingYet: "Todavía no hay nada repartido, así que el enlace iría vacío.",
+    linkAsk: (a, b) => `Este enlace trae el reparto de ${a} y ${b}.\n\nSi lo abres, sustituye al que tienes en este aparato.`, linkOk: "Ver el del enlace", linkBad: "El enlace está incompleto o dañado. Pide que te lo manden otra vez.",
+    readError: "No se ha podido leer la partida guardada", saveError: "Este navegador no deja guardar la partida",
+    tipStart: "Reparte la primera tarea y empieza el combate.", tipWon: (a, b) => `¡Conseguido! Todo cubierto y ${a}/${b}.`, left: n => n === 1 ? "Queda 1 tarea" : `Quedan ${n} tareas`, tipEven: left => `Vais a la par. ${left} por repartir.`, tipNext: (left, who) => `${left}. La siguiente, para ${who}.`,
+    tipPass: (h, a, l) => `Si ${h} pasa «${a}» a ${l}`, tipHalf: a => `Si hacéis a medias «${a}»`, tipTrade: (h, a, c, l) => `Si ${h} cambia «${a}» por «${c}» de ${l}`, tipTake: (l, a) => `Si ${l} se queda con «${a}», que ahora va a medias`, tipResult: (a, b) => `, quedáis ${a}/${b}.`,
+    tipNone: "Habéis descartado todas las sugerencias.", tipStuck: h => `${h} va con más carga: repartid alguna de las que van a medias.`, tipNo: "Esta no", tipRestore: "Recuperarlas",
+    kidsHome: "Peques en casa", who: "A quién cambias", nameLabel: "Nombre o mote", skin: "Piel", hair: "Pelo", hairColor: "Color de pelo", outfit: "Ropa", clothes: "Color de ropa", details: "Detalles", random: "Al azar", done: "Listo", preview: "Vista previa",
+    tone: n => `Tono ${n}`, hairStyles: { short: "Corto", long: "Largo", curly: "Rizado", afro: "Afro", bun: "Moño", buzz: "Rapado", bald: "Calva", scarf: "Pañuelo" }, outfits: { overalls: "Peto", stripes: "Rayas", hoodie: "Sudadera", dress: "Vestido" }, extras: { beard: "Barba", earrings: "Pendientes", hearing: "Audífono", wheelchair: "Silla de ruedas" },
+    hairColors: ["Negro", "Castaño", "Castaño oscuro", "Rubio", "Pelirrojo", "Canas", "Rosa", "Turquesa"], clothesColors: ["Rojo", "Azul", "Verde", "Amarillo", "Morado", "Naranja", "Blanco", "Negro"],
+    poke: name => `Pulsar a ${name}`, pokeMountain: "Pulsar la montaña", arena: "Combate", tasksLabel: "Tareas",
+    shouts: { win: "¡EQUIPO!", kid: "¡JIJIJI!", mountain: "¡GRRR!", surrender: "¡ME RINDO!", cheer: "¡BIEN!", home: "¡FRUS!", food: "¡CLONC!", kids: "¡YUJU!", fix: "¡ÑIC!", admin: "¡RIIING!" },
+    areas: { home: "Hogar y limpieza", food: "Comidas", kids: "Crianza", fix: "Mantenimiento y plantas", admin: "Gestión y logística" },
+    areaLines: {
+      home: ["¿Quién ha dejado esto aquí?", "Fregona en mano.", "Esto estaba limpio hace diez minutos.", "Cuidado, que está mojado.", "He encontrado tres calcetines viudos.", "La pelusa ya tiene nombre.", "Limpio hoy, sucio mañana."],
+      food: ["¿Qué hay de cena? Pues eso.", "¡Marchando macarrones!", "Hoy toca nevera creativa.", "¿Verdura? La escondo en el puré.", "Que nadie toque, que quema.", "Cinco minutos y a la mesa.", "El táper es mi superpoder."],
+      kids: ["¿Dónde está el otro zapato?", "Cinco minutos y al baño.", "Un cuento más. Solo uno.", "Lávate los dientes. Sí, otra vez.", "No, el parque no cierra ahora mismo.", "¿Quién quiere peinarse? Nadie, vale.", "Abrigo, mochila y… ¡el abrigo!"],
+      fix: ["Esto lo arreglo yo… creo.", "¿Y la llave del 10?", "Me ha sobrado un tornillo.", "La planta me mira mal.", "Con cinta americana aguanta.", "Lo vi en un vídeo, es facilísimo.", "¿Eso hacía ruido antes?"],
+      admin: ["Su llamada es importante…", "¿Dónde está esa factura?", "La contraseña era… no.", "Falta un papel. Siempre falta uno.", "Vuelva usted mañana.", "Lo apunto o se me olvida.", "¿El seguro cubre esto?"]
+    },
+    moods: {
+      idle: ["¿Empezamos?", "¡Eh, que hago cosquillas!", "¿Jugamos o qué?", "Esa montaña me está mirando.", "Yo caliento, tú reparte.", "¿Quién dijo miedo?", "Va, la primera es la que cuesta.", "A la de tres. Una…", "Traigo guantes y buena actitud.", "No muerde. Creo."],
+      ok: ["Así, sí.", "Hoy por ti, mañana por mí.", "Qué bien se nos da esto.", "Esto es ir a medias de verdad.", "Ni tuyo ni mío: nuestro.", "Podría acostumbrarme.", "Me queda energía para el postre.", "Que alguien nos haga una foto.", "Equilibrio nivel yogui.", "Sin discutir. Que conste."],
+      sweat: ["Uf, esto va subiendo.", "¿Me echas una mano?", "Esto no baja solo…", "¿Hace calor o soy yo?", "Tranqui, controlo. Más o menos.", "Otra más y pido la cuenta.", "Se me acumula el trabajo.", "No es queja, es un dato.", "¿Tú qué tal por ahí?", "Esto pide refuerzos."],
+      tired: ["Necesito un café. O tres.", "Cinco minutos sin hacer nada. Cinco.", "¿Ya es viernes?", "He entrado aquí a por algo…", "Mis ojeras tienen ojeras.", "Hoy ceno sobras, como siempre.", "¿Quién ha apagado mis pilas?", "Estoy en modo ahorro.", "Si cierro los ojos, no vuelvo.", "Lo mío es agujeta de alma."],
+      ko: ["Que alguien me recoja a mí.", "Necesito un botón de pausa.", "Decidle a la lavadora que me rindo.", "¿Cuántos dedos hay? Siete.", "Veo estrellitas. Son monas.", "Dejadme aquí, que se está fresco.", "Pido cambio. ¡Cambio!", "Reiniciando… error.", "La montaña 1, yo 0.", "¿Dónde se firma la baja?"],
+      whistle: ["Fiu, fiu… no he visto nada.", "¿Quién, yo?", "Ahora iba, ahora iba.", "Justo lo iba a hacer.", "¿Eso era mío? Anda.", "Qué techo más bonito.", "Pensaba que ya estaba hecho.", "Mañana sin falta.", "Yo superviso, que también cansa.", "Me pillas atándome el zapato."],
+      sofa: ["¿Ayuda? ¿No? Genial.", "¡Que me tapas la tele!", "Un capítulo más y voy.", "El mando me necesita.", "Estoy guardando el sitio.", "¿Me traes agua, ya que vas?", "Es que se me enfría el cojín.", "Descansar también es una tarea.", "Te animo desde aquí. ¡Vamos!", "Ya si eso, luego."],
+      sleep: ["Zzz… cinco minutitos…", "Mmm… ¿ya es de día?", "No estoy… Zzz…", "Zzz… friego mañana…", "Shhh, que me despiertas.", "Zzz… cinco más…", "Sueño que ya está todo hecho.", "Zzz… eso le toca a… Zzz…", "Baja el volumen de la fregona.", "Zzz… macarrones… Zzz…"],
+      win: ["¡Chócala!", "¡Menudo equipo!", "¿Lo celebramos con pizza?", "¡Montaña, a tu casa!", "¡Lo hemos petado!", "Hoy friega el lavavajillas.", "¡Dos contra una y ganamos!", "Que conste en acta.", "Esto merece siesta.", "¡Otra, otra! No, es broma."]
+    },
+    tasks: { 13: "Rutina de mañana y vestir al peque", 14: "Baño e higiene del peque", 30: "Rutina de dormir del peque", 10: "Cocinar comidas y cenas diarias", 1: "Ordenar y recoger la casa a diario", 12: "Fregar platos, poner y vaciar lavavajillas", 15: "Llevar al colegio / guardería", 31: "Recoger del colegio / guardería", 16: "Juego activo, parque y supervisión diaria", 11: "Preparar desayunos, almuerzos y meriendas", 2: "Limpieza general (baños, suelos, cocina, polvo)", 3: "Lavadoras, tender y doblar ropa", 8: "Planificar menús semanales y lista de compra", 9: "Hacer la compra semanal / supermercado", 17: "Deberes, mochila y comunicación con colegio", 20: "Pediatra, vacunas y cuidado cuando enferma", 18: "Actividades extraescolares y cumpleaños", 6: "Sacar basura y gestionar reciclaje", 5: "Cambiar sábanas y toallas", 4: "Planchar y guardar ropa en armarios", 19: "Ropa y calzado del peque (tallas, cambio de temporada)", 29: "Reposición de básicos (papel, farmacia, limpieza)", 21: "Regar y cuidar plantas de interior / terraza", 7: "Limpieza profunda (cristales, horno, nevera)", 26: "Facturas, recibos, impuestos y presupuesto", 28: "Regalos familiares, eventos y vacaciones", 22: "Reparaciones del hogar y bricolaje", 24: "Coche: limpieza, repostaje, taller e ITV", 27: "Seguros (hogar, coche, salud) y trámites", 23: "Mantenimiento de electrodomésticos y calderas", 25: "Ordenar trastero, altillos y donaciones" },
+    help: `Carga: los puntos de las tareas de cada persona. Si van a medias, la mitad para cada una.
+
+Energía: 100 % si llevas la mitad de la carga o menos. Por encima, baja 2 puntos por cada punto de más. Al principio baja más despacio.
+
+Montaña: las tareas que nadie ha cogido. Desaparece cuando todo está cubierto. Para ganar, además, nadie puede pasar del 55 % de la carga.
+
+Otros: la hace alguien más (familia, limpieza) o no la tenéis en casa. Cuenta como cubierta y no suma puntos a nadie.
+
+Peques: cada uno se acerca a quien más se ocupa de él. Si uno baña a uno y el otro al otro, usa "Separar por peque": cada parte vale los mismos puntos, porque son dos baños.
+
+Accesorios: los lleva quien hace al menos el 40 % de esa área.
+
+Guardar: se guarda solo en este aparato. No se sincroniza: si cambiáis algo, vuelve a pulsar Compartir.`
+  },
+  ca: {
+    person: n => `Persona ${n}`, kid: n => `Menut ${n}`, percent: n => `${n} %`,
+    subtitle: n => "Repartiment de la llar" + (n ? ` amb ${n} ${n === 1 ? "menut" : "menuts"}` : ""),
+    castBtn: "Personatges i menuts", helpBtn: "Com funciona", mountainName: "Muntanya de tasques",
+    load: (pts, energy) => `${pts} punts de càrrega. Energia: ${energy}`,
+    covered: "tot cobert",
+    question: "Qui se la queda?", intro: "Punts per desgast: 10 si és diària o física, 4 si és setmanal o mental, 1 si és puntual. Torna a prémer una opció per treure-la, o un filtre per plegar la llista.",
+    all: "Totes", both: "A mitges", notOurs: "Altres", weights: { 1: "Puntual", 4: "Setmanal o mental", 10: "Diària o física" },
+    split: "Separar per menut", join: "Ajuntar en una de sola", remove: "Eliminar",
+    addTitle: "Afegir una tasca", addPlaceholder: "Portar a natació", addName: "Nom de la tasca", addArea: "Àrea", addPoints: "Punts", addBtn: "Llançar-la a la muntanya", added: name => `«${name}» és la primera de la llista.`,
+    areasTitle: "Qui carrega amb cada àrea", unassigned: "Sense repartir",
+    shareBtn: "Compartir", soundOn: "So: sí", soundOff: "So: no", resetBtn: "Començar de zero", language: "Idioma", close: "Tancar",
+    resetAsk: "S'esborren el repartiment, els noms i les tasques que hagis afegit. Si els vols conservar, prem abans Compartir i guarda't l'enllaç.",
+    shareOurs: "Enviar el nostre repartiment", shareOursNote: "Un enllaç amb els vostres noms, tasques i personatges. Envia-te'l també a tu: és la teva còpia de seguretat.",
+    shareEmpty: "Enviar el joc buit", shareEmptyNote: "Per a una altra casa. No porta cap dada vostra.",
+    shareReceive: "He rebut un enllaç", shareReceiveNote: "Enganxa'l aquí per veure'l en aquest aparell.", sharePlaceholder: "Enganxa l'enllaç", shareOpen: "Obrir",
+    copied: "Enllaç copiat. Enganxa'l on vulguis.", copyByHand: link => `Copia aquest enllaç:\n\n${link}`, nothingYet: "Encara no hi ha res repartit, així que l'enllaç aniria buit.",
+    linkAsk: (a, b) => `Aquest enllaç porta el repartiment de ${a} i ${b}.\n\nSi l'obres, substitueix el que tens en aquest aparell.`, linkOk: "Veure el de l'enllaç", linkBad: "L'enllaç està incomplet o malmès. Demana que te'l tornin a enviar.",
+    readError: "No s'ha pogut llegir la partida desada", saveError: "Aquest navegador no deixa desar la partida",
+    tipStart: "Reparteix la primera tasca i comença el combat.", tipWon: (a, b) => `Aconseguit! Tot cobert i ${a}/${b}.`, left: n => n === 1 ? "Queda 1 tasca" : `Queden ${n} tasques`, tipEven: left => `Aneu a la par. ${left} per repartir.`, tipNext: (left, who) => `${left}. La següent, per a ${who}.`,
+    tipPass: (h, a, l) => `Si ${h} passa «${a}» a ${l}`, tipHalf: a => `Si feu a mitges «${a}»`, tipTrade: (h, a, c, l) => `Si ${h} canvia «${a}» per «${c}» de ${l}`, tipTake: (l, a) => `Si ${l} es queda «${a}», que ara va a mitges`, tipResult: (a, b) => `, quedeu ${a}/${b}.`,
+    tipNone: "Heu descartat tots els suggeriments.", tipStuck: h => `${h} va amb més càrrega: repartiu alguna de les que van a mitges.`, tipNo: "Aquesta no", tipRestore: "Recuperar-los",
+    kidsHome: "Menuts a casa", who: "A qui canvies", nameLabel: "Nom o sobrenom", skin: "Pell", hair: "Cabell", hairColor: "Color de cabell", outfit: "Roba", clothes: "Color de roba", details: "Detalls", random: "A l'atzar", done: "Fet", preview: "Vista prèvia",
+    tone: n => `To ${n}`, hairStyles: { short: "Curt", long: "Llarg", curly: "Arrissat", afro: "Afro", bun: "Monyo", buzz: "Rapat", bald: "Calba", scarf: "Mocador" }, outfits: { overalls: "Granota", stripes: "Ratlles", hoodie: "Dessuadora", dress: "Vestit" }, extras: { beard: "Barba", earrings: "Arracades", hearing: "Audiòfon", wheelchair: "Cadira de rodes" },
+    hairColors: ["Negre", "Castany", "Castany fosc", "Ros", "Pèl-roig", "Cabells blancs", "Rosa", "Turquesa"], clothesColors: ["Vermell", "Blau", "Verd", "Groc", "Lila", "Taronja", "Blanc", "Negre"],
+    poke: name => `Prémer ${name}`, pokeMountain: "Prémer la muntanya", arena: "Combat", tasksLabel: "Tasques",
+    shouts: { win: "EQUIP!", kid: "HIHIHI!", mountain: "GRRR!", surrender: "EM RENDEIXO!", cheer: "BÉ!", home: "FRUS!", food: "CLONC!", kids: "IUHU!", fix: "NYIC!", admin: "RIIING!" },
+    areas: { home: "Llar i neteja", food: "Àpats", kids: "Criança", fix: "Manteniment i plantes", admin: "Gestió i logística" },
+    areaLines: {
+      home: ["Qui ha deixat això aquí?", "Pal de fregar en mà.", "Això era net fa deu minuts.", "Compte, que és moll.", "He trobat tres mitjons vidus.", "El borrissol ja té nom.", "Net avui, brut demà."],
+      food: ["Què hi ha per sopar? Doncs això.", "Marxant uns macarrons!", "Avui toca nevera creativa.", "Verdura? L'amago al puré.", "Que ningú toqui, que crema.", "Cinc minuts i a taula.", "La carmanyola és el meu superpoder."],
+      kids: ["On és l'altra sabata?", "Cinc minuts i a la banyera.", "Un conte més. Només un.", "Renta't les dents. Sí, un altre cop.", "No, el parc no tanca ara mateix.", "Qui es vol pentinar? Ningú, d'acord.", "Abric, motxilla i… l'abric!"],
+      fix: ["Això ho arreglo jo… crec.", "I la clau del 10?", "M'ha sobrat un cargol.", "La planta em mira malament.", "Amb cinta americana aguanta.", "Ho vaig veure en un vídeo, és fàcil.", "Això feia soroll abans?"],
+      admin: ["La seva trucada és important…", "On és aquella factura?", "La contrasenya era… no.", "Falta un paper. Sempre en falta un.", "Torni demà.", "M'ho apunto o me n'oblido.", "L'assegurança cobreix això?"]
+    },
+    moods: {
+      idle: ["Comencem?", "Ei, que faig pessigolles!", "Juguem o què?", "Aquella muntanya em mira.", "Jo escalfo, tu reparteix.", "Qui ha dit por?", "Va, la primera és la que costa.", "A la de tres. Una…", "Porto guants i bona actitud.", "No mossega. Crec."],
+      ok: ["Així, sí.", "Avui per tu, demà per mi.", "Que bé que se'ns dona.", "Això és anar a mitges de debò.", "Ni teu ni meu: nostre.", "M'hi podria acostumar.", "Em queda energia per a les postres.", "Que algú ens faci una foto.", "Equilibri nivell iogui.", "Sense discutir. Que consti."],
+      sweat: ["Uf, això va pujant.", "Em dones un cop de mà?", "Això no baixa sol…", "Fa calor o soc jo?", "Tranqui, controlo. Més o menys.", "Una més i demano el compte.", "Se m'acumula la feina.", "No és queixa, és una dada.", "I tu què tal per aquí?", "Això demana reforços."],
+      tired: ["Necessito un cafè. O tres.", "Cinc minuts sense fer res. Cinc.", "Ja és divendres?", "He entrat aquí a buscar alguna cosa…", "Les meves ulleres tenen ulleres.", "Avui sopo sobres, com sempre.", "Qui m'ha apagat les piles?", "Estic en mode estalvi.", "Si tanco els ulls, no torno.", "El que tinc és cruiximent d'ànima."],
+      ko: ["Que algú em reculli a mi.", "Necessito un botó de pausa.", "Digueu a la rentadora que em rendeixo.", "Quants dits hi ha? Set.", "Veig estrelletes. Són boniques.", "Deixeu-me aquí, que s'hi està fresc.", "Demano canvi. Canvi!", "Reiniciant… error.", "La muntanya 1, jo 0.", "On se signa la baixa?"],
+      whistle: ["Fiu, fiu… no he vist res.", "Qui, jo?", "Ara hi anava, ara hi anava.", "Just ho anava a fer.", "Això era meu? Mira.", "Quin sostre més bonic.", "Em pensava que ja estava fet.", "Demà sense falta.", "Jo superviso, que també cansa.", "M'enxampes cordant-me la sabata."],
+      sofa: ["Ajuda? No? Genial.", "Que em tapes la tele!", "Un capítol més i vinc.", "El comandament em necessita.", "Estic guardant el lloc.", "Em portes aigua, ja que hi vas?", "És que se'm refreda el coixí.", "Descansar també és una tasca.", "T'animo des d'aquí. Som-hi!", "Ja si de cas, després."],
+      sleep: ["Zzz… cinc minutets…", "Mmm… ja és de dia?", "No hi soc… Zzz…", "Zzz… frego demà…", "Xxxt, que em despertes.", "Zzz… cinc més…", "Somio que ja està tot fet.", "Zzz… això li toca a… Zzz…", "Abaixa el volum de l'escombra.", "Zzz… macarrons… Zzz…"],
+      win: ["Xoca-la!", "Quin equip!", "Ho celebrem amb pizza?", "Muntanya, cap a casa!", "Ho hem petat!", "Avui frega el rentaplats.", "Dos contra una i guanyem!", "Que consti en acta.", "Això mereix una migdiada.", "Una altra! No, és broma."]
+    },
+    tasks: { 13: "Rutina del matí i vestir el menut", 14: "Bany i higiene del menut", 30: "Rutina d'anar a dormir del menut", 10: "Cuinar dinars i sopars diaris", 1: "Endreçar i recollir la casa cada dia", 12: "Rentar plats, posar i buidar el rentaplats", 15: "Portar a l'escola / escola bressol", 31: "Recollir de l'escola / escola bressol", 16: "Joc actiu, parc i supervisió diària", 11: "Preparar esmorzars i berenars", 2: "Neteja general (banys, terres, cuina, pols)", 3: "Rentadores, estendre i plegar roba", 8: "Planificar menús setmanals i llista de la compra", 9: "Fer la compra setmanal / supermercat", 17: "Deures, motxilla i comunicació amb l'escola", 20: "Pediatre, vacunes i cura quan està malalt", 18: "Activitats extraescolars i aniversaris", 6: "Treure les escombraries i reciclar", 5: "Canviar llençols i tovalloles", 4: "Planxar i desar la roba als armaris", 19: "Roba i calçat del menut (talles, canvi de temporada)", 29: "Reposició de bàsics (paper, farmàcia, neteja)", 21: "Regar i cuidar plantes d'interior / terrassa", 7: "Neteja a fons (vidres, forn, nevera)", 26: "Factures, rebuts, impostos i pressupost", 28: "Regals familiars, celebracions i vacances", 22: "Reparacions de la llar i bricolatge", 24: "Cotxe: neteja, benzina, taller i ITV", 27: "Assegurances (llar, cotxe, salut) i tràmits", 23: "Manteniment d'electrodomèstics i calderes", 25: "Endreçar traster, altells i donacions" },
+    help: `Càrrega: els punts de les tasques de cada persona. Si van a mitges, la meitat per a cadascuna.
+
+Energia: 100 % si portes la meitat de la càrrega o menys. Per sobre, baixa 2 punts per cada punt de més. Al principi baixa més a poc a poc.
+
+Muntanya: les tasques que ningú ha agafat. Desapareix quan tot està cobert. Per guanyar, a més, ningú pot passar del 55 % de la càrrega.
+
+Altres: la fa algú altre (família, neteja) o no la teniu a casa. Compta com a coberta i no suma punts a ningú.
+
+Menuts: cadascun s'acosta a qui més se n'ocupa. Si un banya un menut i l'altre banya l'altre, fes servir "Separar per menut": cada part val els mateixos punts, perquè són dos banys.
+
+Accessoris: els porta qui fa almenys el 40 % d'aquella àrea.
+
+Desar: es desa sol en aquest aparell. No se sincronitza: si canvieu alguna cosa, torna a prémer Compartir.`
+  },
+  en: {
+    person: n => `Person ${n}`, kid: n => `Kid ${n}`, percent: n => `${n}%`,
+    subtitle: n => "Sharing the housework" + (n ? ` with ${n} ${n === 1 ? "kid" : "kids"}` : ""),
+    castBtn: "Characters and kids", helpBtn: "How it works", mountainName: "Chore mountain",
+    load: (pts, energy) => `${pts} load points. Energy: ${energy}`,
+    covered: "all covered",
+    question: "Who's taking it?", intro: "Points by effort: 10 for daily or physical, 4 for weekly or mental, 1 for one-offs. Tap an option again to clear it, or a filter to fold the list.",
+    all: "All", both: "Shared", notOurs: "Others", weights: { 1: "One-off", 4: "Weekly or mental", 10: "Daily or physical" },
+    split: "Split by kid", join: "Merge into one", remove: "Delete",
+    addTitle: "Add a chore", addPlaceholder: "Take to swimming", addName: "Chore name", addArea: "Area", addPoints: "Points", addBtn: "Throw it on the mountain", added: name => `“${name}” is at the top of the list.`,
+    areasTitle: "Who carries each area", unassigned: "Not assigned",
+    shareBtn: "Share", soundOn: "Sound: on", soundOff: "Sound: off", resetBtn: "Start over", language: "Language", close: "Close",
+    resetAsk: "This deletes the split, the names and any chores you added. To keep them, tap Share first and save the link.",
+    shareOurs: "Send our split", shareOursNote: "A link with your names, chores and characters. Send it to yourself too: it's your backup.",
+    shareEmpty: "Send the empty game", shareEmptyNote: "For another home. It carries none of your data.",
+    shareReceive: "I got a link", shareReceiveNote: "Paste it here to see it on this device.", sharePlaceholder: "Paste the link", shareOpen: "Open",
+    copied: "Link copied. Paste it anywhere.", copyByHand: link => `Copy this link:\n\n${link}`, nothingYet: "Nothing is assigned yet, so the link would be empty.",
+    linkAsk: (a, b) => `This link holds the split for ${a} and ${b}.\n\nOpening it replaces the one on this device.`, linkOk: "Use the link", linkBad: "The link is incomplete or damaged. Ask them to send it again.",
+    readError: "Couldn't read the saved game", saveError: "This browser won't let the game save",
+    tipStart: "Assign the first chore to start the fight.", tipWon: (a, b) => `You did it! All covered and ${a}/${b}.`, left: n => n === 1 ? "1 chore left" : `${n} chores left`, tipEven: left => `You're level. ${left} to assign.`, tipNext: (left, who) => `${left}. Next one for ${who}.`,
+    tipPass: (h, a, l) => `If ${h} hands “${a}” to ${l}`, tipHalf: a => `If you share “${a}”`, tipTrade: (h, a, c, l) => `If ${h} trades “${a}” for ${l}'s “${c}”`, tipTake: (l, a) => `If ${l} takes over “${a}”, now shared`, tipResult: (a, b) => `, you'd be at ${a}/${b}.`,
+    tipNone: "You've dismissed every suggestion.", tipStuck: h => `${h} is carrying more: reassign one of the shared chores.`, tipNo: "Not this", tipRestore: "Bring back",
+    kidsHome: "Kids at home", who: "Who to change", nameLabel: "Name or nickname", skin: "Skin", hair: "Hair", hairColor: "Hair colour", outfit: "Clothes", clothes: "Clothes colour", details: "Details", random: "Random", done: "Done", preview: "Preview",
+    tone: n => `Tone ${n}`, hairStyles: { short: "Short", long: "Long", curly: "Curly", afro: "Afro", bun: "Bun", buzz: "Buzz cut", bald: "Bald", scarf: "Headscarf" }, outfits: { overalls: "Overalls", stripes: "Stripes", hoodie: "Hoodie", dress: "Dress" }, extras: { beard: "Beard", earrings: "Earrings", hearing: "Hearing aid", wheelchair: "Wheelchair" },
+    hairColors: ["Black", "Brown", "Dark brown", "Blond", "Red", "Grey", "Pink", "Turquoise"], clothesColors: ["Red", "Blue", "Green", "Yellow", "Purple", "Orange", "White", "Black"],
+    poke: name => `Tap ${name}`, pokeMountain: "Tap the mountain", arena: "Fight", tasksLabel: "Chores",
+    shouts: { win: "TEAM!", kid: "HEEHEE!", mountain: "GRRR!", surrender: "I GIVE UP!", cheer: "NICE!", home: "SWISH!", food: "CLANG!", kids: "WHEE!", fix: "CRANK!", admin: "RIIING!" },
+    areas: { home: "Home and cleaning", food: "Meals", kids: "Parenting", fix: "Repairs and plants", admin: "Admin and errands" },
+    areaLines: {
+      home: ["Who left this here?", "Mop at the ready.", "This was clean ten minutes ago.", "Careful, it's wet.", "I found three widowed socks.", "The dust bunny has a name now.", "Clean today, dirty tomorrow."],
+      food: ["What's for dinner? This is.", "One macaroni, coming up!", "Tonight: creative fridge.", "Veg? I hide it in the mash.", "Hands off, it's hot.", "Five minutes and it's on the table.", "Leftovers are my superpower."],
+      kids: ["Where's the other shoe?", "Five minutes, then bath.", "One more story. Just one.", "Brush your teeth. Yes, again.", "No, the park isn't closing now.", "Who wants their hair brushed? No one.", "Coat, bag and… the coat!"],
+      fix: ["I can fix this… I think.", "Where's the 10 mm spanner?", "I've got one screw left over.", "The plant is judging me.", "Duct tape will hold it.", "I saw a video, it's dead easy.", "Did it make that noise before?"],
+      admin: ["Your call is important to us…", "Where's that bill?", "The password was… nope.", "One form missing. Always one.", "Come back tomorrow.", "If I don't write it down, it's gone.", "Does the insurance cover this?"]
+    },
+    moods: {
+      idle: ["Shall we start?", "Hey, that tickles!", "Are we playing or what?", "That mountain is staring at me.", "I'll warm up, you deal.", "Who said scared?", "Go on, the first one's the hardest.", "On three. One…", "I brought gloves and good vibes.", "It doesn't bite. I think."],
+      ok: ["Now we're talking.", "You today, me tomorrow.", "We're good at this.", "This is what sharing looks like.", "Not yours, not mine: ours.", "I could get used to this.", "I've got energy left for dessert.", "Somebody take our picture.", "Yoga-level balance.", "No arguing. For the record."],
+      sweat: ["Phew, this is piling up.", "Can you give me a hand?", "It won't shrink on its own…", "Is it hot or is it me?", "Relax, I've got this. Sort of.", "One more and I want the bill.", "Work keeps stacking up.", "Not a complaint, just a fact.", "How's it going over there?", "This calls for backup."],
+      tired: ["I need a coffee. Or three.", "Five minutes of nothing. Five.", "Is it Friday yet?", "I came in here for something…", "My eye bags have eye bags.", "Leftovers for dinner, as usual.", "Who took my batteries out?", "I'm on power-saving mode.", "If I close my eyes, I'm gone.", "My soul has sore muscles."],
+      ko: ["Somebody tidy me up.", "I need a pause button.", "Tell the washing machine I surrender.", "How many fingers? Seven.", "I see little stars. They're cute.", "Leave me here, it's nice and cool.", "Substitution. Substitution!", "Rebooting… error.", "Mountain 1, me 0.", "Where do I sign off sick?"],
+      whistle: ["Doo-dee-doo… saw nothing.", "Who, me?", "I was just about to, honest.", "Funny, I was going to do that.", "That was mine? Well, well.", "What a lovely ceiling.", "I thought it was already done.", "Tomorrow, for sure.", "I supervise. That's tiring too.", "You caught me tying my shoe."],
+      sofa: ["Need help? No? Great.", "You're blocking the telly!", "One more episode and I'm there.", "The remote needs me.", "I'm saving the seat.", "Bring me some water on your way?", "My cushion will get cold.", "Resting is a chore too.", "Cheering from here. Go!", "Maybe later, eh."],
+      sleep: ["Zzz… five more minutes…", "Mmm… is it morning?", "I'm not here… Zzz…", "Zzz… I'll mop tomorrow…", "Shhh, you'll wake me.", "Zzz… five more…", "I dream it's all done.", "Zzz… that's for… Zzz…", "Turn the mop down.", "Zzz… macaroni… Zzz…"],
+      win: ["High five!", "What a team!", "Pizza to celebrate?", "Mountain, go home!", "We smashed it!", "The dishwasher's on duty tonight.", "Two against one and we won!", "Put that on the record.", "This deserves a nap.", "Again, again! Just kidding."]
+    },
+    tasks: { 13: "Morning routine and getting the kid dressed", 14: "Bath and hygiene", 30: "Bedtime routine", 10: "Cooking daily lunches and dinners", 1: "Daily tidying up", 12: "Washing up, loading and emptying the dishwasher", 15: "School / nursery drop-off", 31: "School / nursery pick-up", 16: "Active play, park and daily supervision", 11: "Making breakfasts and snacks", 2: "General cleaning (bathrooms, floors, kitchen, dust)", 3: "Laundry: washing, hanging and folding", 8: "Planning weekly menus and shopping list", 9: "Weekly shop / supermarket", 17: "Homework, school bag and school messages", 20: "Doctor, vaccines and sick days", 18: "Activities and birthday parties", 6: "Taking out rubbish and recycling", 5: "Changing sheets and towels", 4: "Ironing and putting clothes away", 19: "Kid's clothes and shoes (sizes, new season)", 29: "Restocking basics (paper, pharmacy, cleaning)", 21: "Watering and caring for plants", 7: "Deep cleaning (windows, oven, fridge)", 26: "Bills, taxes and budget", 28: "Family gifts, events and holidays", 22: "Home repairs and DIY", 24: "Car: cleaning, fuel, garage and inspection", 27: "Insurance (home, car, health) and paperwork", 23: "Appliance and boiler maintenance", 25: "Sorting storage and donations" },
+    help: `Load: the points of each person's chores. Shared ones count half for each.
+
+Energy: 100% if you carry half the load or less. Above that, it drops 2 points for every extra point. It drops more slowly at first.
+
+Mountain: the chores nobody has taken. It disappears once everything is covered. To win, nobody can carry more than 55% of the load either.
+
+Others: someone else does it (family, a cleaner) or your home doesn't need it. It counts as covered and adds points to no one.
+
+Kids: each one moves closer to whoever looks after them most. If one of you baths one kid and the other baths the other, use “Split by kid”: each part is worth the same points, because it's two baths.
+
+Accessories: worn by whoever does at least 40% of that area.
+
+Saving: it saves itself on this device. It doesn't sync: if you change something, tap Share again.`
+  }
 };
+const LANG_KEY = "monkisoft_hogar_idioma", LANGS = Object.keys(TEXT);
+function readLanguage() {
+  let saved = null;
+  try { saved = localStorage.getItem(LANG_KEY); } catch (err) { console.warn("Idioma no guardado:", err.message); }
+  return [saved, ...navigator.languages.map(l => l.slice(0, 2)), "es"].find(l => LANGS.includes(l));
+}
+let lang = readLanguage(), T = TEXT[lang];
 // Saca frases al azar sin repetir ninguna hasta que han salido todas
 const lineBags = new Map();
 function drawLine(lines) {
@@ -217,80 +449,87 @@ function drawLine(lines) {
   }
   return bag.last = bag.pending.pop();
 }
-const DEFAULT_TASKS = [
-  [13, "Rutina de mañana y vestir al niño/a", CRIANZA, 10],
-  [14, "Baño e higiene del niño/a", CRIANZA, 10],
-  [30, "Rutina de dormir del niño/a", CRIANZA, 10],
-  [10, "Cocinar comidas y cenas diarias", COMIDAS, 10],
-  [1, "Ordenar y recoger la casa a diario", HOGAR, 10],
-  [12, "Fregar platos, poner y vaciar lavavajillas", COMIDAS, 10],
-  [15, "Llevar al colegio / guardería", CRIANZA, 10],
-  [31, "Recoger del colegio / guardería", CRIANZA, 10],
-  [16, "Juego activo, parque y supervisión diaria", CRIANZA, 10],
-  [11, "Preparar desayunos, almuerzos y meriendas", COMIDAS, 10],
-  [2, "Limpieza general (baños, suelos, cocina, polvo)", HOGAR, 10],
-  [3, "Lavadoras, tender y doblar ropa", HOGAR, 10],
-  [8, "Planificar menús semanales y lista de compra", COMIDAS, 4],
-  [9, "Hacer la compra semanal / supermercado", COMIDAS, 4],
-  [17, "Deberes, mochila y comunicación con colegio", CRIANZA, 4],
-  [20, "Pediatra, vacunas y cuidado cuando enferma", CRIANZA, 4],
-  [18, "Actividades extraescolares y cumpleaños", CRIANZA, 4],
-  [6, "Sacar basura y gestionar reciclaje", HOGAR, 4],
-  [5, "Cambiar sábanas y toallas", HOGAR, 4],
-  [4, "Planchar y guardar ropa en armarios", HOGAR, 4],
-  [19, "Ropa y calzado del niño (tallas, cambio temporada)", CRIANZA, 4],
-  [29, "Reposición de básicos (papel, farmacia, limpieza)", GESTION, 4],
-  [21, "Regar y cuidar plantas de interior/terraza", MANTEN, 4],
-  [7, "Limpieza profunda (cristales, horno, nevera)", HOGAR, 4],
-  [26, "Facturas, recibos, impuestos y presupuesto", GESTION, 1],
-  [28, "Regalos familiares, eventos y vacaciones", GESTION, 1],
-  [22, "Reparaciones del hogar y bricolaje", MANTEN, 1],
-  [24, "Coche: limpieza, repostaje, taller e ITV", MANTEN, 1],
-  [27, "Seguros (hogar, coche, salud) y trámites", GESTION, 1],
-  [23, "Mantenimiento de electrodomésticos y calderas", MANTEN, 1],
-  [25, "Ordenar trastero, altillos y donaciones", MANTEN, 1]
-];
+const DEFAULT_TASKS = [ [13, CRIANZA, 10], [14, CRIANZA, 10], [30, CRIANZA, 10], [10, COMIDAS, 10], [1, HOGAR, 10], [12, COMIDAS, 10], [15, CRIANZA, 10], [31, CRIANZA, 10], [16, CRIANZA, 10], [11, COMIDAS, 10], [2, HOGAR, 10], [3, HOGAR, 10], [8, COMIDAS, 4], [9, COMIDAS, 4], [17, CRIANZA, 4], [20, CRIANZA, 4], [18, CRIANZA, 4], [6, HOGAR, 4], [5, HOGAR, 4], [4, HOGAR, 4], [19, CRIANZA, 4], [29, GESTION, 4], [21, MANTEN, 4], [7, HOGAR, 4], [26, GESTION, 1], [28, GESTION, 1], [22, MANTEN, 1], [24, MANTEN, 1], [27, GESTION, 1], [23, MANTEN, 1], [25, MANTEN, 1] ];
+/* ---------- Aspecto: piezas que combinan todas con todas ---------- */
+const HAIR_STYLES = Object.keys(TEXT.es.hairStyles), OUTFITS = Object.keys(TEXT.es.outfits), EXTRAS = Object.keys(TEXT.es.extras);
+// Cada color: [tono base, segundo tono]; los nombres van en TEXT, en el mismo orden
+const SKINS = [["#fbdcc0", "#e2b08c"], ["#f6c9a0", "#dd9f74"], ["#f2b88c", "#d88f66"], ["#cf9260", "#a86f42"], ["#9c653b", "#784927"], ["#70462c", "#50301c"]];
+const HAIR_COLORS = [["#2b1a33", "#6a3f78"], ["#8a4a22", "#c87a3c"], ["#5a2f1c", "#8a5232"], ["#e0a83a", "#ffe08a"], ["#c8451b", "#ff8a4a"], ["#b9b6c6", "#f1eff6"], ["#e0468f", "#ff9ccb"], ["#2a9db5", "#8ee6f2"]];
+const CLOTHES = [["#ef3b4c", "#a81c30"], ["#2b86f0", "#1553a8"], ["#2fa866", "#1c7044"], ["#ffcf24", "#e8743b"], ["#8a4bd0", "#5d2a99"], ["#ff7a3d", "#bd4a14"], ["#f2eefa", "#b9b3c4"], ["#3c3550", "#241f33"]];
+const lookOf = (skin, hair, hairColor, outfit, color, extras = [], name = "") => ({ skin, hair, hairColor, outfit, color, ...Object.fromEntries(EXTRAS.map(k => [k, extras.includes(k)])), name });
+const MAX_KIDS = 4;
+const defaultLooks = () => ({
+  p1: lookOf(2, "long", 0, "overalls", 0, ["earrings"]), p2: lookOf(1, "short", 1, "stripes", 1, ["beard"]),
+  kids: [lookOf(2, "short", 2, "stripes", 3), lookOf(2, "bun", 1, "stripes", 4), lookOf(2, "curly", 0, "stripes", 5), lookOf(2, "buzz", 3, "stripes", 2)]
+});
+const LOOK_RANGES = { skin: SKINS.keys(), hair: HAIR_STYLES, hairColor: HAIR_COLORS.keys(), outfit: OUTFITS, color: CLOTHES.keys() };
+for (const k in LOOK_RANGES) LOOK_RANGES[k] = [...LOOK_RANGES[k]];
+function parseLook(raw, base) {
+  const look = { ...base };
+  for (const k in LOOK_RANGES) if (LOOK_RANGES[k].includes(raw?.[k])) look[k] = raw[k];
+  for (const k of EXTRAS) if (typeof raw?.[k] === "boolean") look[k] = raw[k];
+  if (typeof raw?.name === "string") look.name = raw.name.slice(0, 14);
+  return look;
+}
+
 // owner: "p1" | "p2" | "shared" | "out" (no aplica) | "na" (sin repartir)
-const newState = () => ({ p1: "Persona 1", p2: "Persona 2", filter: "Todas", listOpen: true, swap: false, sound: true, dismissed: [],
-  tasks: DEFAULT_TASKS.map(([id, name, cat, weight]) => ({ id, name, cat, weight, owner: "na", custom: false })) });
+const newState = () => ({ p1: "", p2: "", filter: ALL, listOpen: true, sound: true, dismissed: [], kidCount: 1, looks: defaultLooks(),
+  tasks: DEFAULT_TASKS.map(([id, cat, weight]) => ({ id, name: "", cat, weight, owner: "na", custom: false })) });
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
-const notify = text => { $("notice").textContent = text; };
-const nameOf = who => state[who].trim() || (who === "p1" ? "Persona 1" : "Persona 2");
+let noticeTimer = 0;
+function notify(text) { $("notice").textContent = text; clearTimeout(noticeTimer); noticeTimer = setTimeout(() => { $("notice").textContent = ""; }, 6000); }
+// Una tarea separada por peque lleva el número de peque en el decimal del id: 14.2 es la 14 del segundo
+const baseId = t => Math.floor(t.id), kidOf = t => Math.round(t.id % 1 * 10) - 1;
+const kidName = k => state.looks.kids[k].name.trim() || T.kid(k + 1);
+const taskName = t => t.custom ? t.name : T.tasks[baseId(t)];
+const taskLabel = t => kidOf(t) < 0 ? taskName(t) : `${taskName(t)} (${kidName(kidOf(t))})`;
+const areaName = area => T.areas[AREAS[area].text];
+const isActive = t => t.cat !== CRIANZA || (state.kidCount > 0 && kidOf(t) < state.kidCount);
+const activeTasks = () => state.tasks.filter(isActive);
+const visibleAreas = () => Object.keys(AREAS).filter(a => a !== CRIANZA || state.kidCount > 0);
+const nameOf = who => state[who].trim() || T.person(who === "p1" ? 1 : 2);
 
 // Partidas anteriores: 14 y 15 eran tareas dobles. La mitad nueva hereda dueño y puntos.
-const SPLIT_TASKS = { 14: 30, 15: 31 };
+const SPLIT_TASKS = { 14: 30, 15: 31 }, OLD_CRIANZA = "Crianza (1 Hijo)";
 function splitDoubleTasks(tasks) {
-  const nameById = Object.fromEntries(DEFAULT_TASKS.map(([id, name]) => [id, name]));
   return tasks.flatMap(t => {
     const half = SPLIT_TASKS[t.id];
-    if (!half || tasks.some(x => x.id === half)) return [t];
-    return [{ ...t, name: nameById[t.id] }, { ...t, id: half, name: nameById[half] }];
+    if (!half || tasks.some(x => baseId(x) === half)) return [t];
+    return [t, { ...t, id: half }];
   });
 }
+// "Persona 1" y "Persona 2" eran el valor inicial antes de haber idiomas: no son nombres
+const ownName = name => /^Persona [12]$/.test(name ?? "") ? "" : String(name ?? "").slice(0, 18);
 // Única puerta de entrada de partidas, vengan del navegador o de un archivo
 function parseState(text) {
   const raw = JSON.parse(text);
   if (!raw || !Array.isArray(raw.tasks) || !raw.tasks.length) throw new Error("no contiene tareas");
   const tasks = raw.tasks.map(({ id, name, cat, weight, owner, custom }) => {
-    if (!Number.isFinite(id) || typeof name !== "string" || !AREAS[cat] || ![1, 4, 10].includes(weight) || !["p1", "p2", "shared", "out", "na"].includes(owner)) throw new Error(`tarea no válida: ${name}`);
-    return { id, name, cat, weight, owner, custom: !!custom };
+    if (cat === OLD_CRIANZA) cat = CRIANZA;
+    if (!Number.isFinite(id) || (custom ? typeof name !== "string" : !TEXT.es.tasks[Math.floor(id)]) || !AREAS[cat] || !WEIGHTS.includes(weight) || !["p1", "p2", "shared", "out", "na"].includes(owner)) throw new Error(`tarea no válida: ${name}`);
+    return { id, name: custom ? name : "", cat, weight, owner, custom: !!custom };
   });
-  const base = newState();
-  return { p1: String(raw.p1 ?? base.p1).slice(0, 18), p2: String(raw.p2 ?? base.p2).slice(0, 18), filter: AREAS[raw.filter] ? raw.filter : base.filter,
-    listOpen: raw.listOpen !== false, swap: !!raw.swap, sound: raw.sound !== false, dismissed: Array.isArray(raw.dismissed) ? raw.dismissed.map(String) : [], tasks: splitDoubleTasks(tasks) };
+  const base = newState(), looks = base.looks;
+  if (raw.swap) [looks.p1, looks.p2] = [looks.p2, looks.p1]; // versiones con botón de intercambiar
+  for (const who of ["p1", "p2"]) looks[who] = parseLook(raw.looks?.[who], looks[who]);
+  looks.kids = looks.kids.map((kid, k) => parseLook(raw.looks?.kids?.[k], kid));
+  const kidCount = Number.isInteger(raw.kidCount) && raw.kidCount >= 0 && raw.kidCount <= MAX_KIDS ? raw.kidCount : base.kidCount;
+  const filter = raw.filter === OLD_CRIANZA ? CRIANZA : raw.filter;
+  return { p1: ownName(raw.p1), p2: ownName(raw.p2), filter: AREAS[filter] && (filter !== CRIANZA || kidCount) ? filter : base.filter, kidCount, looks,
+    listOpen: raw.listOpen !== false, sound: raw.sound !== false, dismissed: Array.isArray(raw.dismissed) ? raw.dismissed.map(String) : [], tasks: splitDoubleTasks(tasks) };
 }
 function readSavedState() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) return parseState(saved);
-  } catch (err) { notify("No se ha podido leer la partida guardada: " + err.message); }
+  } catch (err) { notify(`${T.readError}: ${err.message}`); }
   return newState();
 }
 function store(key, value) {
   try { localStorage.setItem(key, value); }
-  catch (err) { notify("Este navegador no deja guardar la partida: " + err.message); }
+  catch (err) { notify(`${T.saveError}: ${err.message}`); }
 }
 const save = () => store(STORAGE_KEY, JSON.stringify(state));
 let state = readSavedState();
@@ -315,15 +554,14 @@ function computeBalance(tasks) {
   // Con pocas tareas repartidas las caras se amortiguan: una sola tarea no deja a nadie K.O.
   const evidence = applicable ? Math.min(1, assigned / (applicable * 0.5)) : 0;
   const felt = { p1: 50 + (exact - 50) * evidence, p2: 50 + (50 - exact) * evidence };
-  const excess = Math.max(0, Math.abs(felt.p1 - 50) - 5) / 45;
-  const mountain = applicable ? 1 - assigned / applicable * (1 - excess) : 1;
-  const mountainCause = !pendingCount ? "por desequilibrio" : excess ? "sin repartir y desequilibrio" : "por tareas sin repartir";
-  return { areas, pts, pct, felt, assigned, pendingCount, mountain, mountainCause, exact };
+  const mountain = applicable ? pendingPts / applicable : 0;
+  const won = assigned > 0 && !pendingCount && Math.abs(exact - 50) <= 5;
+  return { areas, pts, pct, felt, assigned, pendingCount, mountain, won, exact };
 }
 function moodFor(balance, who) {
   const load = balance.felt[who];
   if (!balance.assigned) return "idle";
-  if (balance.mountain < 0.001) return "win";
+  if (balance.won) return "win";
   if (load > 80) return "ko";
   if (load > 65) return "tired";
   if (load > 55) return "sweat";
@@ -335,38 +573,39 @@ function moodFor(balance, who) {
 // Devuelve [{ text, key }]; key permite descartar la sugerencia con "Esta no"
 function suggestionsFor(b) {
   const only = text => [{ text }];
-  if (!b.assigned) return only("Reparte la primera tarea y empieza el combate.");
-  if (b.mountain < 0.001) return only(`Montaña vencida: ${b.pct.p1}/${b.pct.p2} y nada sin dueño.`);
-  const left = b.pendingCount === 1 ? "Queda 1 tarea" : `Quedan ${b.pendingCount} tareas`;
-  if (Math.abs(b.exact - 50) <= 5) return only(`Vais a la par. ${left} por repartir.`);
+  if (!b.assigned) return only(T.tipStart);
+  if (b.won) return only(T.tipWon(b.pct.p1, b.pct.p2));
+  const left = T.left(b.pendingCount);
+  if (Math.abs(b.exact - 50) <= 5) return only(T.tipEven(left));
   const heavy = b.exact > 50 ? "p1" : "p2", light = heavy === "p1" ? "p2" : "p1", H = nameOf(heavy), L = nameOf(light);
-  const owned = who => state.tasks.filter(t => t.owner === who);
+  const owned = who => activeTasks().filter(t => t.owner === who);
   const moveKey = (t, to) => `${t.id}>${to}`, isDismissed = key => state.dismissed.includes(key);
   const evaluate = (moves, key, phrase) => {
-    const after = computeBalance(state.tasks.map(t => { const m = moves.find(([task]) => task === t); return m ? { ...t, owner: m[1] } : t; }));
-    return { key, gap: Math.abs(after.exact - 50), text: `${phrase}, quedáis ${after.pct.p1}/${after.pct.p2}.` };
+    const after = computeBalance(activeTasks().map(t => { const m = moves.find(([task]) => task === t); return m ? { ...t, owner: m[1] } : t; }));
+    return { key, gap: Math.abs(after.exact - 50), text: phrase + T.tipResult(after.pct.p1, after.pct.p2) };
   };
   const swaps = [];
   for (const a of owned(heavy)) for (const c of owned(light))
     if (a.weight > c.weight && !isDismissed(moveKey(a, light)) && !isDismissed(moveKey(c, heavy)))
-      swaps.push(evaluate([[a, light], [c, heavy]], `${a.id}<>${c.id}`, `Si ${H} cambia «${a.name}» por «${c.name}» de ${L}`));
+      swaps.push(evaluate([[a, light], [c, heavy]], `${a.id}<>${c.id}`, T.tipTrade(H, taskLabel(a), taskLabel(c), L)));
   const kinds = [
-    owned(heavy).map(t => evaluate([[t, light]], moveKey(t, light), `Si ${H} pasa «${t.name}» a ${L}`)),
-    owned(heavy).map(t => evaluate([[t, "shared"]], moveKey(t, "shared"), `Si hacéis entre los dos «${t.name}»`)),
+    owned(heavy).map(t => evaluate([[t, light]], moveKey(t, light), T.tipPass(H, taskLabel(t), L))),
+    owned(heavy).map(t => evaluate([[t, "shared"]], moveKey(t, "shared"), T.tipHalf(taskLabel(t)))),
     swaps,
-    owned("shared").map(t => evaluate([[t, light]], moveKey(t, light), `Si ${L} se queda con «${t.name}», que ahora es de los dos`))
+    owned("shared").map(t => evaluate([[t, light]], moveKey(t, light), T.tipTake(L, taskLabel(t))))
   ].map(list => list.filter(x => x.gap < Math.abs(b.exact - 50) - .5));
   const improving = kinds.flat().length;
   const best = kinds.map(list => list.filter(x => !isDismissed(x.key)).sort((x, y) => x.gap - y.gap).slice(0, 3));
   const mixed = [0, 1, 2].flatMap(i => best.map(list => list[i]).filter(Boolean));
-  if (b.pendingCount) mixed.unshift({ text: `${left}. La siguiente, para ${L}.` });
+  if (b.pendingCount) mixed.unshift({ text: T.tipNext(left, L) });
   if (mixed.length) return mixed;
-  return only(improving ? "Habéis descartado todas las sugerencias." : `${H} va con más carga: repartid alguna compartida.`);
+  return only(improving ? T.tipNone : T.tipStuck(H));
 }
 
 /* ---------- Pixel art: utilidades ---------- */
 const INK = "#17121f";
 const layer = (w, h) => { const c = el("canvas", { width: w, height: h }); return { c, g: c.getContext("2d", { willReadFrequently: true }) }; };
+const mix = (from, to, k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(from.slice(i, i + 2), 16) * (1 - k) + parseInt(to.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
 const box = (g, x, y, w, h, color) => { g.fillStyle = color; g.fillRect(Math.round(x), Math.round(y), w, h); };
 function oval(g, cx, cy, rx, ry, color) {
   g.fillStyle = color; cx = Math.round(cx); cy = Math.round(cy);
@@ -402,18 +641,68 @@ const ITEMS = Object.fromEntries(Object.entries(ITEM_ART).map(([k, draw]) => { c
 const iconCanvas = area => { const c = el("canvas", { width: 19, height: 18 }); c.getContext("2d").drawImage(ITEMS[AREAS[area]?.icon || "carton"], 0, 0); return c; };
 
 /* ---------- Personajes ---------- */
-const LOOKS = {
-  woman: { hair: "#2b1a33", shine: "#6a3f78", skin: "#f2b88c", shade: "#d88f66", top: "#ef3b4c", topDark: "#a81c30", legs: "#3a4a8c", legsDark: "#27325f", shoes: "#fff" },
-  man:   { hair: "#8a4a22", shine: "#c87a3c", skin: "#f6c9a0", shade: "#dd9f74", top: "#2b86f0", topDark: "#1553a8", legs: "#6b5a4a", legsDark: "#4a3d32", shoes: "#ffcf24" }
-};
 const SEATED = { sofa: 1, sleep: 1, ko: 1 };
-const PALLOR = { tired: ["#dfc79b", "#b99b72"], ko: ["#c3cf9a", "#93a270"] };
+const PALLOR = { tired: ["#b9bd86", .4], ko: ["#9fbf86", .5] };
+// Colores listos para pintar a partir de un aspecto
+function paintOf(look, mood) {
+  const [tint, k] = PALLOR[mood] || ["#000000", 0], skin = mix(SKINS[look.skin][0], tint, k), shade = mix(SKINS[look.skin][1], tint, k);
+  const [hair, shine] = HAIR_COLORS[look.hairColor], [top, topDark] = CLOTHES[look.color];
+  const [legs, legsDark, shoes] = { overalls: ["#3a4a8c", "#27325f", "#fff"], stripes: ["#6b5a4a", "#4a3d32", "#ffcf24"], hoodie: ["#4d5b78", "#333e55", "#fff"], dress: [skin, shade, topDark] }[look.outfit];
+  return { skin, shade, hair, shine, top, topDark, legs, legsDark, shoes, cheek: mix(skin, "#ff5a5a", .45), beard: mix(hair, skin, .4) };
+}
+// Pelo relativo al centro de la cabeza; size 1 = persona adulta. "back" va detrás de la cara y "front" delante
+function drawHair(g, part, style, cx, cy, size, paint) {
+  const px = v => Math.max(1, Math.round(v * size));
+  const B = (x, y, w, h, c = paint.hair) => box(g, cx + x * size, cy + y * size, px(w), px(h), c);
+  const O = (x, y, rx, ry, c = paint.hair) => oval(g, cx + x * size, cy + y * size, px(rx), px(ry), c);
+  const S = (x0, y0, x1, y1, t, c = paint.hair) => stroke(g, cx + x0 * size, cy + y0 * size, cx + x1 * size, cy + y1 * size, px(t), c);
+  if (part === "back") {
+    if (["short", "bun", "buzz", "bald"].includes(style)) for (const side of [-1, 1]) O(side * 16, 4, 3, 4, paint.shade);
+    if (style === "short") O(0, -5, 18, 14);
+    if (style === "long") { O(0, 1, 21, 20); B(-21, 2, 10, 27); B(12, 2, 10, 27); B(-19, 8, 2, 16, paint.shine); }
+    if (style === "curly") for (const [x, y, rad] of [[0, -14, 10], [-12, -11, 9], [12, -11, 9], [-17, -1, 8], [17, -1, 8], [-18, 9, 7], [18, 9, 7], [-16, 17, 5], [16, 17, 5]]) O(x, y, rad, rad);
+    if (style === "afro") { O(0, -7, 25, 21); for (const [x, y] of [[-22, -14], [22, -14], [-13, -24], [13, -24], [-24, 2], [24, 2], [0, -27]]) O(x, y, 5, 5); }
+    if (style === "bun") { O(0, -5, 18, 14); O(0, -23, 8, 7); B(-4, -27, 5, 2, paint.shine); }
+    if (style === "buzz") O(0, -1, 16, 14);
+    if (style === "scarf") { O(0, 1, 20, 20, paint.topDark); B(-17, 12, 35, 14, paint.topDark); B(-17, 12, 3, 12, paint.top); }
+    return;
+  }
+  if (style === "short") { B(-14, -11, 29, 6); S(-10, -14, 6, -20, 6); S(4, -18, 14, -13, 7); S(-6, -15, 6, -19, 2, paint.shine); }
+  if (style === "long") { B(-13, -12, 27, 7); S(4, -9, -13, -2, 5); S(5, -9, 14, -1, 5); B(-9, -14, 13, 2, paint.shine); }
+  if (style === "curly") { for (const x of [-10, 0, 10]) O(x, -10, 6, 4); for (const [x, y] of [[-12, -15], [0, -19], [11, -15], [-18, -3], [17, -4], [-17, 9]]) B(x, y, 4, 2, paint.shine); }
+  if (style === "afro") { O(0, -13, 16, 5); for (const [x, y] of [[-15, -18], [-4, -24], [9, -21], [18, -9], [-20, -6], [4, -15], [-9, -13]]) B(x, y, 3, 2, paint.shine); }
+  if (style === "bun") { B(-13, -11, 27, 4); S(-13, -8, -14, -2, 3); S(13, -8, 14, -2, 3); B(-8, -13, 13, 2, paint.shine); B(-5, -18, 11, 3, paint.topDark); }
+  if (style === "buzz") { B(-12, -11, 25, 4); B(-14, -8, 4, 5); B(11, -8, 4, 5); B(-7, -13, 9, 1, paint.shine); }
+  if (style === "bald") { B(-8, -8, 6, 2, "#ffffff"); B(-10, -6, 2, 2, "#ffffff"); }
+  if (style === "scarf") { B(-13, -12, 27, 6, paint.topDark); S(-12, -7, -15, 2, 4, paint.topDark); S(12, -7, 15, 2, 4, paint.topDark); S(-12, -14, 10, -16, 2, paint.top); B(-13, 15, 27, 5, paint.topDark); B(-9, 18, 19, 1, paint.top); }
+}
+function drawEarExtras(g, look, cx, cy, size) {
+  const px = v => Math.max(1, Math.round(v * size));
+  if (look.earrings) for (const x of [-16, 14]) box(g, cx + x * size, cy + 12 * size, px(3), px(4), "#ffcf24");
+  if (look.hearing) for (const x of [-18, 15]) { box(g, cx + x * size, cy - 1 * size, px(4), px(8), "#39c0e8"); box(g, cx + x * size, cy - 1 * size, px(4), px(2), "#ffffff"); }
+}
+// Silla vista de frente; seatY = altura del asiento, floor = suelo
+function drawWheelchair(g, part, x, seatY, floor, size) {
+  const px = v => Math.max(1, Math.round(v * size));
+  if (part === "back") {
+    box(g, x - 17 * size, seatY - 27 * size, px(34), px(30), "#443a55"); box(g, x - 14 * size, seatY - 24 * size, px(28), px(24), "#5d5178");
+    for (const side of [-1, 1]) box(g, x + (side * 18 - 2) * size, seatY - 32 * size, px(5), px(7), INK);
+    box(g, x - 18 * size, seatY, px(36), px(5), "#2b2438"); return;
+  }
+  const radius = px(16), cy = floor - radius;
+  for (const side of [-1, 1]) {
+    const cx = x + side * 25 * size;
+    oval(g, cx, cy, px(8), radius, INK); oval(g, cx, cy, px(6), radius - px(3), "#c9ced8"); oval(g, cx, cy, px(4), radius - px(5), "#443a55");
+    box(g, cx - 1, cy - radius + px(4), 2, radius * 2 - px(7), "#c9ced8"); box(g, cx - px(5), cy - 1, px(10), 2, "#c9ced8"); oval(g, cx, cy, px(2), px(2), "#ffcf24");
+    box(g, x + (side * 17 - 3) * size, seatY - 9 * size, px(6), px(4), "#2b2438");
+  }
+}
 
-function drawFace(g, x, y, mood, look, tick) {
+function drawFace(g, x, y, mood, paint, tick) {
   const eye = (ex, w, h, px, py) => { box(g, ex - 2, y, w, h, "#fff"); box(g, ex - 2 + px, y + py, 3, Math.min(4, h - py), INK); if (h > 4) box(g, ex - 2 + px, y + py, 1, 1, "#fff"); };
   const L = x - 7, R = x + 7, blink = tick % 34 === 0;
   const lids = () => { box(g, L - 3, y + 3, 6, 1, INK); box(g, R - 2, y + 3, 6, 1, INK); };
-  const cheeks = () => { box(g, L - 5, y + 7, 4, 2, "#ff8a7a"); box(g, R + 2, y + 7, 4, 2, "#ff8a7a"); };
+  const cheeks = () => { box(g, L - 5, y + 7, 4, 2, paint.cheek); box(g, R + 2, y + 7, 4, 2, paint.cheek); };
   if (mood === "win") {
     for (const e of [L, R]) { stroke(g, e - 3, y + 4, e, y + 1, 2, INK); stroke(g, e, y + 1, e + 3, y + 4, 2, INK); }
     cheeks(); box(g, x - 5, y + 8, 11, 2, INK); box(g, x - 4, y + 9, 9, 4, "#8c1428"); box(g, x - 2, y + 11, 5, 2, "#ff7d8c"); box(g, x - 4, y + 8, 9, 1, "#fff");
@@ -426,10 +715,10 @@ function drawFace(g, x, y, mood, look, tick) {
     for (let i = 0; i < 9; i++) box(g, x - 4 + i, y + 11 + (i >> 1 & 1), 1, 2, INK);
   } else if (mood === "sweat") {
     eye(L, 6, 7, 2, 2); eye(R, 6, 7, 1, 2);
-    box(g, L - 3, y - 3, 6, 2, look.hair); stroke(g, R - 2, y - 4, R + 4, y - 7, 2, look.hair);
+    box(g, L - 3, y - 3, 6, 2, paint.hair); stroke(g, R - 2, y - 4, R + 4, y - 7, 2, paint.hair);
     stroke(g, x - 4, y + 11, x - 1, y + 10, 2, INK); stroke(g, x, y + 10, x + 4, y + 12, 2, INK);
   } else if (mood === "whistle") {
-    eye(L, 6, 6, 0, 0); eye(R, 6, 6, 0, 0); box(g, L - 3, y - 4, 7, 2, look.hair); box(g, R - 3, y - 4, 7, 2, look.hair);
+    eye(L, 6, 6, 0, 0); eye(R, 6, 6, 0, 0); box(g, L - 3, y - 4, 7, 2, paint.hair); box(g, R - 3, y - 4, 7, 2, paint.hair);
     box(g, x - 3, y + 9, 5, 5, INK); box(g, x - 2, y + 10, 3, 3, "#8c1428"); cheeks();
   } else if (mood === "sofa") {
     for (const e of [L, R]) { box(g, e - 2, y + 2, 5, 3, "#fff"); box(g, e + 1, y + 2, 2, 3, INK); box(g, e - 3, y + 1, 7, 1, INK); }
@@ -439,93 +728,93 @@ function drawFace(g, x, y, mood, look, tick) {
     box(g, x - 2, y + 9, 5, 4, INK); box(g, x - 1, y + 10, 3, 2, "#8c1428"); box(g, x + 3, y + 12, 1, 4, "#9be4ff"); cheeks();
   } else {
     if (blink) lids(); else { eye(L, 6, 7, 2, 1); eye(R, 6, 7, 2, 1); }
-    box(g, L - 3, y - 4, 7, 2, look.hair); box(g, R - 3, y - 4, 7, 2, look.hair); cheeks();
+    box(g, L - 3, y - 4, 7, 2, paint.hair); box(g, R - 3, y - 4, 7, 2, paint.hair); cheeks();
     box(g, x - 5, y + 9, 2, 2, INK); box(g, x + 4, y + 9, 2, 2, INK); box(g, x - 4, y + 11, 9, 2, INK); if (mood === "ok") box(g, x - 3, y + 10, 7, 2, "#fff");
   }
 }
-function drawArm(g, sx, sy, hx, hy, look, skin, gloves) {
+function drawArm(g, sx, sy, hx, hy, paint, gloves) {
   const mx = (sx + hx) / 2, my = (sy + hy) / 2;
-  stroke(g, sx, sy, hx, hy, 6, gloves ? "#ffcf24" : skin); stroke(g, sx, sy, mx, my, 8, look.top); stroke(g, mx - 1, my + 2, mx + 1, my + 2, 5, look.topDark);
-  oval(g, hx, hy, 4, 4, gloves ? "#ffcf24" : skin); if (gloves) box(g, hx - 3, hy - 1, 2, 2, "#fff");
+  stroke(g, sx, sy, hx, hy, 6, gloves ? "#ffcf24" : paint.skin); stroke(g, sx, sy, mx, my, 8, paint.top); stroke(g, mx - 1, my + 2, mx + 1, my + 2, 5, paint.topDark);
+  oval(g, hx, hy, 4, 4, gloves ? "#ffcf24" : paint.skin); if (gloves) box(g, hx - 3, hy - 1, 2, 2, "#fff");
 }
 // Dibuja a una persona en su propia capa (112x124, pies en y=114); gear = Set de áreas que lidera
-const PERSON_W = 112, PERSON_H = 124;
-const buffers = { p1: layer(PERSON_W, PERSON_H), p2: layer(PERSON_W, PERSON_H) };
-function drawPerson(who, kind, mood, gear, tick) {
-  const { c, g } = buffers[who], look = LOOKS[kind], x = 52;
-  const [skin, shade] = PALLOR[mood] || [look.skin, look.shade];
+const PERSON_W = 112, PERSON_H = 124, FLOOR = 114;
+const buffers = { p1: layer(PERSON_W, PERSON_H), p2: layer(PERSON_W, PERSON_H), portrait: layer(PERSON_W, PERSON_H) };
+function drawPerson(buffer, look, mood, gear, tick) {
+  const { c, g } = buffer, paint = paintOf(look, mood), x = 52, chair = look.wheelchair;
   g.clearRect(0, 0, PERSON_W, PERSON_H);
-  const seated = SEATED[mood], jump = mood === "win" ? [0, 5, 9, 5][tick % 4] : 0;
+  const lounging = mood === "sofa" || mood === "sleep", seated = chair || SEATED[mood], jump = mood === "win" ? [0, 5, 9, 5][tick % 4] : 0;
   const breath = mood === "tired" ? tick >> 1 & 1 : tick >> 2 & 1;
-  const drop = (seated ? (mood === "ko" ? 17 : 13) : mood === "tired" ? 4 : 0) - jump;
-  const torso = 68 + drop, headY = 45 + drop + breath + (mood === "tired" ? 4 : 0), headX = x + (mood === "tired" ? 3 : mood === "sleep" ? -4 : mood === "ko" ? (tick >> 2 & 1) * 2 - 1 : 0);
+  const drop = (chair ? 11 + (mood === "tired" ? 2 : 0) : SEATED[mood] ? (mood === "ko" ? 17 : 13) : mood === "tired" ? 4 : 0) - jump;
+  const torso = 68 + drop, headY = 45 + drop + breath + (mood === "tired" ? 4 : 0);
+  const sway = (tick >> 2 & 1) * 2 - 1, headX = x + (mood === "tired" ? 3 : mood === "sleep" ? -4 : mood === "ko" ? sway + (chair ? 5 : 0) : 0);
   const gloves = gear.has(HOGAR);
 
-  if (mood === "sofa" || mood === "sleep") {
+  if (lounging && !chair) {
     box(g, 8, 66, 88, 44, "#7a3fb0"); box(g, 12, 69, 38, 26, "#9a5bd0"); box(g, 54, 69, 38, 26, "#9a5bd0");
     box(g, 12, 69, 38, 2, "#c08af0"); box(g, 54, 69, 38, 2, "#c08af0"); box(g, 14, 95, 76, 9, "#8a4bc0");
     box(g, 3, 82, 13, 28, "#6a319c"); box(g, 88, 82, 13, 28, "#6a319c"); box(g, 3, 82, 13, 3, "#c08af0"); box(g, 88, 82, 13, 3, "#c08af0");
     box(g, 8, 110, 5, 4, "#4a2a1a"); box(g, 91, 110, 5, 4, "#4a2a1a");
   }
-  if (kind === "woman") { oval(g, headX, headY + 1, 21, 20, look.hair); box(g, headX - 21, headY + 2, 10, 27, look.hair); box(g, headX + 12, headY + 2, 10, 27, look.hair); box(g, headX - 19, headY + 8, 2, 16, look.shine); }
+  if (chair) drawWheelchair(g, "back", x, torso + 25, FLOOR - jump, 1);
+  drawHair(g, "back", look.hair, headX, headY, 1, paint);
   // piernas
   for (const side of [-1, 1]) {
-    if (seated) {
-      const kx = x + side * 9, ky = torso + 25;
-      if (mood === "ko") { stroke(g, x + side * 6, ky - 1, x + side * 21, 108, 10, side < 0 ? look.legs : look.legsDark); box(g, x + side * 25 - 5, 101, 10, 13, look.shoes); box(g, x + side * 25 - 5, 111, 10, 3, "#b9b3c4"); }
-      else { oval(g, kx, ky, 7, 6, look.legs); box(g, kx - 5, ky, 10, 13, look.legsDark); box(g, kx - 7, 109, 13, 5, look.shoes); }
-    } else {
-      const lx = x + side * 7; box(g, lx - 5, torso + 24, 10, 114 - torso - 27 - jump, side < 0 ? look.legs : look.legsDark);
-      box(g, lx - 6 + side, 108 - jump, 12, 6, look.shoes); box(g, lx - 6 + side, 112 - jump, 12, 2, "#b9b3c4");
-    }
+    const tone = side < 0 ? paint.legs : paint.legsDark;
+    if (mood === "ko" && !chair) { const ky = torso + 24; stroke(g, x + side * 6, ky, x + side * 21, 108, 10, tone); box(g, x + side * 25 - 5, 101, 10, 13, paint.shoes); box(g, x + side * 25 - 5, 111, 10, 3, "#b9b3c4"); }
+    else if (seated) { const kx = x + side * 9, ky = torso + 25, foot = FLOOR - jump - 5 - (chair ? 2 : 0); oval(g, kx, ky, 7, 6, paint.legs); box(g, kx - 5, ky, 10, foot - ky, paint.legsDark); box(g, kx - 7, foot, 13, 5, paint.shoes); if (chair) box(g, kx - 7, foot + 5, 13, 2, "#8b93a3"); }
+    else { const lx = x + side * 7; box(g, lx - 5, torso + 24, 10, FLOOR - torso - 27 - jump, tone); box(g, lx - 6 + side, 108 - jump, 12, 6, paint.shoes); box(g, lx - 6 + side, 112 - jump, 12, 2, "#b9b3c4"); }
   }
   // torso
-  box(g, x - 5, torso - 6, 10, 9, shade); box(g, x - 13, torso, 26, 27, look.top); box(g, x + 7, torso, 6, 27, look.topDark); box(g, x - 5, torso, 10, 3, skin);
-  if (kind === "woman") { box(g, x - 13, torso + 13, 26, 14, look.legs); box(g, x - 8, torso + 5, 16, 10, look.legs); box(g, x - 10, torso, 4, 8, look.legs); box(g, x + 6, torso, 4, 8, look.legs); box(g, x - 9, torso + 6, 3, 3, "#ffcf24"); box(g, x + 6, torso + 6, 3, 3, "#ffcf24"); }
-  else { for (const ty of [7, 17]) box(g, x - 13, torso + ty, 26, 4, "#fff"); }
+  box(g, x - 5, torso - 6, 10, 9, paint.shade); if (look.outfit === "hoodie") box(g, x - 10, torso - 4, 20, 6, paint.topDark);
+  box(g, x - 13, torso, 26, 27, paint.top); box(g, x + 7, torso, 6, 27, paint.topDark); box(g, x - 5, torso, 10, 3, paint.skin);
+  if (look.outfit === "overalls") { box(g, x - 13, torso + 13, 26, 14, paint.legs); box(g, x - 8, torso + 5, 16, 10, paint.legs); box(g, x - 10, torso, 4, 8, paint.legs); box(g, x + 6, torso, 4, 8, paint.legs); box(g, x - 9, torso + 6, 3, 3, "#ffcf24"); box(g, x + 6, torso + 6, 3, 3, "#ffcf24"); }
+  if (look.outfit === "stripes") for (const ty of [7, 17]) box(g, x - 13, torso + ty, 26, 4, look.color === 6 ? paint.topDark : "#fff");
+  if (look.outfit === "hoodie") { box(g, x - 8, torso + 15, 16, 8, paint.topDark); box(g, x - 4, torso + 3, 2, 7, "#fff"); box(g, x + 3, torso + 3, 2, 7, "#fff"); }
+  if (look.outfit === "dress") {
+    for (let i = 0; i < 16; i++) { const half = 13 + (i >> 2); box(g, x - half, torso + 15 + i, half * 2, 1, paint.top); box(g, x + half - 6, torso + 15 + i, 6, 1, paint.topDark); }
+    box(g, x - 13, torso + 13, 26, 2, paint.topDark); for (const [dx, dy] of [[-11, 19], [-4, 24], [3, 19], [-13, 27], [4, 27]]) box(g, x + dx, torso + dy, 2, 2, look.color === 6 ? paint.topDark : "#fff");
+  }
   if (gear.has(COMIDAS)) { box(g, x - 9, torso + 8, 18, 20, "#fff"); box(g, x - 9, torso + 12, 18, 1, "#c9ced8"); box(g, x - 5, torso + 17, 10, 6, "#dfe4ec"); }
   if (gear.has(GESTION)) { box(g, x - 3, torso + 2, 6, 4, "#ffcf24"); box(g, x - 2, torso + 6, 4, 11, "#ffcf24"); box(g, x - 2, torso + 9, 4, 2, "#e08a00"); }
   if (gear.has(MANTEN)) { box(g, x - 14, torso + 21, 28, 5, "#7a4520"); box(g, x - 3, torso + 20, 6, 7, "#ffcf24"); box(g, x - 13, torso + 25, 8, 8, "#99592c"); box(g, x - 12, torso + 16, 3, 10, "#e8743b"); box(g, x - 8, torso + 18, 2, 8, "#c9ced8"); }
+  if (chair) drawWheelchair(g, "front", x, torso + 25, FLOOR - jump, 1);
   // cabeza
-  if (kind === "man") { for (const s of [-1, 1]) oval(g, headX + s * 16, headY + 4, 3, 4, shade); oval(g, headX, headY - 5, 18, 14, look.hair); }
-  oval(g, headX, headY + 3, 15, 14, skin); box(g, headX - 11, headY + 14, 22, 2, shade);
-  if (kind === "woman") {
-    box(g, headX - 13, headY - 12, 27, 7, look.hair); stroke(g, headX + 4, headY - 9, headX - 13, headY - 2, 5, look.hair); stroke(g, headX + 5, headY - 9, headX + 14, headY - 1, 5, look.hair);
-    box(g, headX - 9, headY - 14, 13, 2, look.shine); box(g, headX - 16, headY + 12, 3, 4, "#ffcf24"); box(g, headX + 14, headY + 12, 3, 4, "#ffcf24");
-  } else {
-    const beard = "#b9774a";
-    for (let i = 0; i < 6; i++) box(g, headX - 13 + i, headY + 11 + i, 27 - i * 2, 1, beard);
-    box(g, headX - 14, headY + 5, 2, 7, beard); box(g, headX + 13, headY + 5, 2, 7, beard);
-    box(g, headX - 14, headY - 11, 29, 6, look.hair); stroke(g, headX - 10, headY - 14, headX + 6, headY - 20, 6, look.hair); stroke(g, headX + 4, headY - 18, headX + 14, headY - 13, 7, look.hair); stroke(g, headX - 6, headY - 15, headX + 6, headY - 19, 2, look.shine);
-  }
-  if (mood === "tired" || mood === "ko") for (const [dx, dy] of [[-22, -12], [-13, -25], [12, -25], [22, -11]]) stroke(g, headX + dx * .6, headY + dy * .6, headX + dx, headY + dy, 2, look.hair);
-  drawFace(g, headX, headY + 1, mood, look, tick + (who === "p2" ? 11 : 0));
-  if (gear.has(GESTION)) for (const s of [-7, 7]) { const gx = headX + s - 5, gy = headY - 1; g.strokeStyle = "#17121f"; g.lineWidth = 1; g.strokeRect(gx + .5, gy + .5, 10, 10); if (s < 0) box(g, gx + 10, gy + 4, 5, 1, INK); }
+  oval(g, headX, headY + 3, 15, 14, paint.skin); box(g, headX - 11, headY + 14, 22, 2, paint.shade);
+  if (look.beard) { for (let i = 0; i < 6; i++) box(g, headX - 13 + i, headY + 11 + i, 27 - i * 2, 1, paint.beard); box(g, headX - 14, headY + 5, 2, 7, paint.beard); box(g, headX + 13, headY + 5, 2, 7, paint.beard); }
+  drawHair(g, "front", look.hair, headX, headY, 1, paint); drawEarExtras(g, look, headX, headY, 1);
+  if ((mood === "tired" || mood === "ko") && !["bald", "buzz", "scarf"].includes(look.hair)) for (const [dx, dy] of [[-22, -12], [-13, -25], [12, -25], [22, -11]]) stroke(g, headX + dx * .6, headY + dy * .6, headX + dx, headY + dy, 2, paint.hair);
+  drawFace(g, headX, headY + 1, mood, paint, tick);
+  if (gear.has(GESTION)) for (const side of [-7, 7]) { const gx = headX + side - 5, gy = headY - 1; g.strokeStyle = INK; g.lineWidth = 1; g.strokeRect(gx + .5, gy + .5, 10, 10); if (side < 0) box(g, gx + 10, gy + 4, 5, 1, INK); }
   if (gear.has(COMIDAS)) { const hy = headY - 17; oval(g, headX - 8, hy - 9, 7, 6, "#fff"); oval(g, headX + 8, hy - 9, 7, 6, "#fff"); oval(g, headX, hy - 12, 8, 6, "#fff"); box(g, headX - 11, hy - 7, 23, 9, "#fff"); box(g, headX - 11, hy, 23, 3, "#c9ced8"); box(g, headX - 5, hy - 6, 1, 5, "#c9ced8"); box(g, headX + 5, hy - 6, 1, 5, "#c9ced8"); }
   // brazos: [mano exterior, mano interior]
   const swing = tick >> 2 & 1;
   const hands = { win: [[-25, -20], [27, -20]], sofa: [[-24, 12], [22, 11]], sleep: [[-25, 16], [22, 20]], ko: [[-26, 24], [27, 24]], tired: [[-20, 25], [20, 26]], whistle: [[-19, 20], [18, 19]] }[mood] || [[-22, 12 + swing], [23, 8 - swing]];
   const [out, inn] = hands.map(([dx, dy]) => [x + dx, torso + dy]);
   if (gloves) { const px = out[0] - 1, top = mood === "win" ? out[1] - 22 : Math.max(26, out[1] - 34), end = mood === "win" ? out[1] + 34 : 104; box(g, px - 1, top, 3, end - top, "#d9964a"); box(g, px - 6, end - 2, 13, 4, "#39c0e8"); for (let i = 0; i < 6; i++) box(g, px - 7 + i * 2.5, end + 2, 2, 7 + (i + swing) % 2, i % 2 ? "#fff" : "#d5e6f2"); }
-  drawArm(g, x - 13, torso + 5, ...out, look, skin, gloves); drawArm(g, x + 13, torso + 5, ...inn, look, skin, gloves);
+  drawArm(g, x - 13, torso + 5, ...out, paint, gloves); drawArm(g, x + 13, torso + 5, ...inn, paint, gloves);
   if (mood === "sofa") { box(g, inn[0] - 2, inn[1] - 12, 6, 13, "#443a55"); box(g, inn[0] - 1, inn[1] - 11, 2, 2, "#ff4d5e"); box(g, inn[0] - 1, inn[1] - 7, 4, 1, "#fff"); box(g, inn[0] - 1, inn[1] - 5, 4, 1, "#fff"); }
-  else if (gear.has(COMIDAS)) { const [hx, hy] = inn; stroke(g, hx, hy - 1, hx + 9, hy - 5, 3, "#7a4520"); box(g, hx + 8, hy - 9, 20, 6, "#4a4458"); box(g, hx + 8, hy - 9, 20, 2, "#8b93a3"); const fly = swing && !seated ? 6 : 0; oval(g, hx + 18, hy - 11 - fly, 6, 2, "#fff"); box(g, hx + 16, hy - 12 - fly, 4, 2, "#ffb300"); }
-  inkOutline(buffers[who]);
+  else if (gear.has(COMIDAS)) { const [hx, hy] = inn; stroke(g, hx, hy - 1, hx + 9, hy - 5, 3, "#7a4520"); box(g, hx + 8, hy - 9, 20, 6, "#4a4458"); box(g, hx + 8, hy - 9, 20, 2, "#8b93a3"); const fly = swing && !SEATED[mood] ? 6 : 0; oval(g, hx + 18, hy - 11 - fly, 6, 2, "#fff"); box(g, hx + 16, hy - 12 - fly, 4, 2, "#ffb300"); }
+  inkOutline(buffer);
   return { headX, headY, canvas: c };
 }
 
-function drawKid(g, x, y, tick, happy) {
-  const l = kidLayer, k = l.g, hop = happy ? [0, 3, 5, 3][tick % 4] : tick >> 3 & 1; k.clearRect(0, 0, 34, 54);
-  const o = 6 - hop;
-  box(k, 11, 38 + o, 5, 6, "#2f9e6e"); box(k, 18, 38 + o, 5, 6, "#2f9e6e"); box(k, 9, 43 + o, 7, 3, "#fff"); box(k, 18, 43 + o, 7, 3, "#fff");
-  box(k, 9, 26 + o, 16, 13, "#ffcf24"); box(k, 9, 30 + o, 16, 3, "#e8743b");
-  const up = happy ? -8 : 5; stroke(k, 9, 28 + o, 5, 28 + o + up, 4, "#f4c096"); stroke(k, 25, 28 + o, 29, 28 + o + up, 4, "#f4c096");
-  oval(k, 17, 12 + o, 12, 11, "#5a2f1c"); oval(k, 17, 16 + o, 10, 9, "#f4c096"); box(k, 8, 7 + o, 18, 4, "#5a2f1c"); stroke(k, 16, 3 + o, 20, 0 + o, 3, "#5a2f1c");
-  box(k, 11, 14 + o, 3, 4, INK); box(k, 20, 14 + o, 3, 4, INK); box(k, 11, 14 + o, 1, 1, "#fff"); box(k, 20, 14 + o, 1, 1, "#fff");
-  box(k, 14, 20 + o, 7, 3, "#8c1428"); box(k, 14, 20 + o, 7, 1, "#fff"); box(k, 8, 18 + o, 3, 2, "#ff8a7a"); box(k, 23, 18 + o, 3, 2, "#ff8a7a");
-  inkOutline(l); g.drawImage(l.c, Math.round(x) - 17, y - 52);
+const KID_W = 48, KID_H = 70, KID_SIZE = .68, kidLayer = layer(KID_W, KID_H);
+function drawKid(g, look, x, y, tick, happy) {
+  const { c, g: k } = kidLayer, paint = paintOf(look, "ok"), cx = 24, chair = look.wheelchair; k.clearRect(0, 0, KID_W, KID_H);
+  const hop = happy ? [0, 3, 5, 3][tick % 4] : tick >> 3 & 1, o = 22 - hop, pants = look.color === 2 ? "#3a4a8c" : "#2f9e6e";
+  if (chair) drawWheelchair(k, "back", cx, 38 + o, 46 + o, .6);
+  drawHair(k, "back", look.hair, cx, 13 + o, KID_SIZE, paint);
+  for (const lx of [cx - 6, cx + 1]) box(k, lx, 38 + o, 5, 6, pants);
+  box(k, cx - 8, 43 + o, 7, 3, "#fff"); box(k, cx + 1, 43 + o, 7, 3, "#fff");
+  box(k, cx - 8, 26 + o, 16, 13, paint.top); box(k, cx - 8, 30 + o, 16, 3, paint.topDark);
+  if (chair) drawWheelchair(k, "front", cx, 38 + o, 46 + o, .6);
+  const up = happy ? -8 : 5; for (const side of [-1, 1]) stroke(k, cx + side * 8, 28 + o, cx + side * 12, 28 + o + up, 4, paint.skin);
+  oval(k, cx, 16 + o, 10, 9, paint.skin); drawHair(k, "front", look.hair, cx, 13 + o, KID_SIZE, paint); drawEarExtras(k, look, cx, 13 + o, KID_SIZE);
+  for (const ex of [cx - 6, cx + 3]) { box(k, ex, 14 + o, 3, 4, INK); box(k, ex, 14 + o, 1, 1, "#fff"); }
+  box(k, cx - 3, 20 + o, 7, 3, "#8c1428"); box(k, cx - 3, 20 + o, 7, 1, "#fff"); box(k, cx - 9, 18 + o, 3, 2, paint.cheek); box(k, cx + 6, 18 + o, 3, 2, paint.cheek);
+  inkOutline(kidLayer); g.drawImage(c, Math.round(x) - cx, y - KID_H + 2);
 }
-const kidLayer = layer(34, 54);
 
 /* ---------- Montaña ---------- */
 const PILE = [];
@@ -565,13 +854,18 @@ function drawBackdrop(g, split, tick) {
 }
 
 /* ---------- Animación ---------- */
-const view = { split: .5, mountain: 1, kidX: 160, tick: 0, flying: [], shake: { p1: 0, p2: 0 }, confetti: [], hop: { p1: 0, p2: 0, kid: 0, mountain: 0 } };
+const view = { split: .5, mountain: 1, kidX: [160, 160, 160, 160], tick: 0, flying: [], shake: { p1: 0, p2: 0 }, confetti: [], hop: { p1: 0, p2: 0, kid0: 0, kid1: 0, kid2: 0, kid3: 0, mountain: 0 } };
 const CONFETTI_COLORS = ["#ffcf24", "#fff", "#58d06f", "#ff7a3d", "#c08af0"];
-const kindOf = who => (who === "p1") !== !!state.swap ? "woman" : "man";
-let balance = computeBalance(state.tasks);
-const areaShare = (area, who) => { const { p1, p2 } = balance.areas[area]; return p1 + p2 ? balance.areas[area][who] / (p1 + p2) : 0; };
-const gearOf = who => new Set(Object.keys(AREAS).filter(a => areaShare(a, who) >= .4)); // entre 40 y 60 % lo llevan los dos
-const kidTarget = () => 160 + (areaShare(CRIANZA, "p2") - areaShare(CRIANZA, "p1")) * 59; // proporcional a la crianza de cada uno
+let balance = computeBalance(activeTasks());
+const shareOf = (area, who) => area.p1 + area.p2 ? area[who] / (area.p1 + area.p2) : 0;
+const gearOf = who => new Set(Object.keys(AREAS).filter(a => shareOf(balance.areas[a], who) >= .4)); // entre 40 y 60 % lo llevan los dos
+// Cada peque se acerca, en proporción, a quien más se ocupa de él: cuentan sus tareas propias y las comunes
+function kidTarget(k) {
+  const care = computeBalance(activeTasks().filter(t => t.cat === CRIANZA && [-1, k].includes(kidOf(t)))).areas[CRIANZA];
+  const place = 160 + (shareOf(care, "p2") - shareOf(care, "p1")) * 59 + (k - (state.kidCount - 1) / 2) * (state.kidCount > 3 ? 21 : 26);
+  return Math.max(86, Math.min(234, place));
+}
+let kidTargets = [];
 const calm = matchMedia("(prefers-reduced-motion:reduce)");
 
 function drawMoodEffects(g, mood, x, y, tick, dir) {
@@ -588,13 +882,14 @@ function drawScene() {
   drawMountain(g, 160 + (view.hop.mountain ? (t % 2 ? 3 : -3) : 0), 151, view.mountain, t);
   for (const who of ["p1", "p2"]) {
     const mood = moodFor(balance, who), dir = who === "p1" ? 1 : -1;
-    const { headX, headY, canvas } = drawPerson(who, kindOf(who), mood, gearOf(who), t);
+    const { headX, headY, canvas } = drawPerson(buffers[who], state.looks[who], mood, gearOf(who), t + (who === "p2" ? 11 : 0));
     const shake = view.shake[who] ? (t % 2 ? 2 : -2) : 0, left = (who === "p1" ? 0 : 320 - PERSON_W) + shake, top = 170 - 114 - hopHeight(who);
     g.save(); if (dir < 0) { g.translate(left + PERSON_W, top); g.scale(-1, 1); } else g.translate(left, top);
     g.drawImage(canvas, 0, 0); g.restore();
     drawMoodEffects(g, mood, left + (dir > 0 ? headX : PERSON_W - headX), top + headY, t, dir);
   }
-  drawKid(g, view.kidX, 176 - hopHeight("kid"), t, balance.mountain < .001 || balance.areas[CRIANZA].p1 + balance.areas[CRIANZA].p2 > 0);
+  const { p1, p2 } = balance.areas[CRIANZA], happy = balance.won || p1 + p2 > 0;
+  for (const k of [1, 3, 0, 2]) if (k < state.kidCount) drawKid(g, state.looks.kids[k], view.kidX[k], 176 - k % 2 * 5 - hopHeight("kid" + k), t + k * 3, happy);
   for (const f of view.flying) { const k = f.age / 8; g.drawImage(ITEMS[f.icon], Math.round(150 + (f.to - 150) * k), Math.round(80 - Math.sin(k * Math.PI) * 46 + k * 34), 19, 18); }
   for (const p of view.confetti) box(g, p.x, p.y, 3, 3, p.color);
 }
@@ -605,18 +900,18 @@ function step() {
   view.tick++;
   const ease = (from, to) => Math.abs(to - from) < .004 ? to : from + (to - from) * .28;
   view.split = ease(view.split, .5 + (balance.felt.p1 - 50) / 100 * .5);
-  view.mountain = ease(view.mountain, balance.mountain); view.kidX = ease(view.kidX, kidTarget());
+  view.mountain = ease(view.mountain, balance.mountain); view.kidX = view.kidX.map((x, k) => ease(x, kidTargets[k] ?? 160));
   for (const f of view.flying) if (++f.age === 8) for (const w of f.hits) view.shake[w] = 4;
   view.flying = view.flying.filter(f => f.age < 8);
   for (const w of ["p1", "p2"]) if (view.shake[w]) view.shake[w]--;
-  if (balance.mountain < .001 && view.confetti.length < 60) for (let i = 0; i < 4; i++) view.confetti.push({ x: Math.random() * 320, y: -4, vx: 0, vy: 3 + Math.random() * 4, gravity: 0, color: CONFETTI_COLORS[i] });
+  if (balance.won && view.confetti.length < 60) for (let i = 0; i < 4; i++) view.confetti.push({ x: Math.random() * 320, y: -4, vx: 0, vy: 3 + Math.random() * 4, gravity: 0, color: CONFETTI_COLORS[i] });
   for (const p of view.confetti) { p.vy += p.gravity; p.y += p.vy; p.x += p.vx + Math.sin(p.y / 9) * 2; }
   view.confetti = view.confetti.filter(p => p.y < 180);
   for (const k in view.hop) if (view.hop[k]) view.hop[k]--;
 }
 let lastFrame = 0;
-function loop(now) { if (now - lastFrame > 85) { lastFrame = now; step(); drawScene(); } if (!calm.matches) requestAnimationFrame(loop); }
-function settle() { Object.assign(view, { split: .5 + (balance.felt.p1 - 50) / 200, mountain: balance.mountain, kidX: kidTarget(), flying: [], confetti: [] }); drawScene(); }
+function loop(now) { if (now - lastFrame > 85) { lastFrame = now; step(); drawScene(); if ($("cast").open) drawPortrait(); } if (!calm.matches) requestAnimationFrame(loop); }
+function settle() { Object.assign(view, { split: .5 + (balance.felt.p1 - 50) / 200, mountain: balance.mountain, kidX: [0, 1, 2, 3].map(k => kidTargets[k] ?? 160), flying: [], confetti: [] }); drawScene(); }
 
 /* ---------- Sonido de 8 bits: cada nota es [desde Hz, hasta Hz, segundos] ---------- */
 const flat = (step, ...hz) => hz.map(h => [h, h, step]);
@@ -651,7 +946,7 @@ function play({ wave, notes }) {
 const logoSeed = Math.floor(Math.random() * 2 ** 32);
 function drawBrandLogo() {
   let hash = logoSeed;
-  for (const ch of state.tasks.map(t => t.id + t.owner + t.weight).join()) hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619) >>> 0;
+  for (const ch of activeTasks().map(t => t.id + t.owner + t.weight).join()) hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619) >>> 0;
   let bits = (hash ^ hash >>> 15) & 0x7fff;
   if (bits.toString(2).replaceAll("0", "").length < 7) bits ^= 0x7fff; // nunca casi vacío
   const g = $("brandLogo").getContext("2d");
@@ -665,7 +960,7 @@ function drawBrandLogo() {
 
 /* ---------- Interfaz ---------- */
 let spoken = null, spokenTimer = 0;
-const restingShout = () => balance.mountain < .001 ? "¡EQUIPO!" : "VS";
+const restingShout = () => balance.won ? T.shouts.win : "VS";
 // Frase y onomatopeya pasajeras; al acabar vuelven las del estado
 function speak(hits, text, shout) {
   spoken = { hits, text }; renderTalk(); if (shout) showShout(shout);
@@ -675,7 +970,7 @@ function showShout(text) { const s = $("shout"); s.textContent = text; s.classLi
 const resting = { p1: {}, p2: {} };
 function restingLine(who) {
   const mood = moodFor(balance, who);
-  if (resting[who].mood !== mood) resting[who] = { mood, text: drawLine(MOOD_LINES[mood]) };
+  if (resting[who].mood !== mood) resting[who] = { mood, text: drawLine(T.moods[mood]) };
   return resting[who].text;
 }
 function renderTalk() {
@@ -685,7 +980,7 @@ let tips = [], tipIndex = 0;
 function renderTip() {
   const tip = tips[tipIndex]; $("tip").textContent = tip.text;
   const canRestore = tips.length === 1 && !tip.key && state.dismissed.length > 0 && Math.abs(balance.exact - 50) > 5;
-  $("tipBtn").hidden = !tip.key && !canRestore; $("tipBtn").textContent = tip.key ? "Esta no" : "Recuperarlas";
+  $("tipBtn").hidden = !tip.key && !canRestore; $("tipBtn").textContent = tip.key ? T.tipNo : T.tipRestore;
 }
 function refreshTips(startAt = 0) { tips = suggestionsFor(balance); tipIndex = startAt % tips.length; renderTip(); }
 function renderHud() {
@@ -693,21 +988,20 @@ function renderHud() {
     $("pct" + n).textContent = balance.assigned ? balance.pct[who] + "%" : "–";
     const energy = Math.round(Math.min(100, 100 - (balance.felt[who] - 50) * 2));
     $("energy" + n).style.width = energy + "%";
-    $("info" + n).textContent = `${balance.pts[who].toLocaleString("es")} puntos de carga. Energía: ${energy} %`;
+    $("info" + n).textContent = T.load(balance.pts[who].toLocaleString(lang), T.percent(energy));
   }
   const life = Math.ceil(balance.mountain * 100 - .1);
-  $("bossBar").style.width = life + "%"; $("bossInfo").textContent = life ? `${life} %, ${balance.mountainCause}` : "0 %, vencida";
+  $("bossBar").style.width = life + "%"; $("bossInfo").textContent = life ? `${T.percent(life)}, ${T.left(balance.pendingCount).toLowerCase()}` : T.covered;
   refreshTips();
-  $("pokeKid").style.left = kidTarget() / 3.2 + "%";
-  for (const [who, id] of [["p1", "pokeP1"], ["p2", "pokeP2"]]) $(id).setAttribute("aria-label", "Pulsar a " + nameOf(who));
-  $("soundBtn").textContent = state.sound ? "Sonido: sí" : "Sonido: no";
-  $("scene").setAttribute("aria-label", `${nameOf("p1")}: ${restingLine("p1")} ${nameOf("p2")}: ${restingLine("p2")} Montaña al ${life} %.`);
+  for (const [who, id] of [["p1", "pokeP1"], ["p2", "pokeP2"]]) $(id).setAttribute("aria-label", T.poke(nameOf(who)));
+  $("soundBtn").textContent = state.sound ? T.soundOn : T.soundOff;
+  $("scene").setAttribute("aria-label", `${nameOf("p1")}: ${restingLine("p1")} ${nameOf("p2")}: ${restingLine("p2")} ${T.mountainName}: ${T.percent(life)}.`);
 }
 function renderAreas() {
-  $("areas").replaceChildren(...Object.keys(AREAS).map(a => {
+  $("areas").replaceChildren(...visibleAreas().map(a => {
     const { p1, p2 } = balance.areas[a], sum = p1 + p2, share = sum ? Math.round(p1 / sum * 100) : 0;
     const bars = el("div", { className: "split" }, el("i"), el("i")); bars.children[0].style.width = share + "%"; bars.children[1].style.width = (sum ? 100 - share : 0) + "%";
-    return el("div", { className: "area" }, iconCanvas(a), el("strong", { textContent: a }), bars, el("p", { textContent: sum ? `${nameOf("p1")}: ${share} %\n${nameOf("p2")}: ${100 - share} %` : "Sin repartir" }));
+    return el("div", { className: "area" }, iconCanvas(a), el("strong", { textContent: areaName(a) }), bars, el("p", { textContent: sum ? `${nameOf("p1")}: ${T.percent(share)}\n${nameOf("p2")}: ${T.percent(100 - share)}` : T.unassigned }));
   }));
 }
 // Pulsar el filtro que ya está activo contrae la lista; cualquier otro la abre
@@ -716,27 +1010,66 @@ function chooseFilter(name) {
   save(); renderFilters(); renderTasks();
 }
 function renderFilters() {
-  $("filters").replaceChildren(...["Todas", ...Object.keys(AREAS)].map(f => { const b = el("button", { type: "button", textContent: f, onclick: () => chooseFilter(f) }); b.setAttribute("aria-pressed", state.listOpen && state.filter === f); return b; }));
+  $("filters").replaceChildren(...[ALL, ...visibleAreas()].map(f => { const b = el("button", { type: "button", onclick: () => chooseFilter(f) }, f === ALL ? T.all : areaName(f)); if (f !== ALL) b.prepend(iconCanvas(f)); b.setAttribute("aria-pressed", state.listOpen && state.filter === f); return b; }));
+}
+const pressable = (label, pressed, key, onclick, title = "") => { const b = el("button", { type: "button", textContent: label, onclick, title }); b.dataset.key = key; b.setAttribute("aria-pressed", pressed); return b; };
+// Repinta una zona sin que el teclado pierda el sitio
+function repaint(box, children) {
+  const key = box.contains(document.activeElement) && document.activeElement.dataset.key;
+  box.replaceChildren(...children);
+  if (key) box.querySelector(`[data-key="${key}"]`)?.focus({ preventScroll: true });
+}
+// Separar: una copia por peque, con el mismo dueño y los mismos puntos. Juntar: vuelve a ser una sola
+function splitByKid(task) {
+  state.tasks = state.tasks.flatMap(t => t === task ? Array.from({ length: state.kidCount }, (_, k) => ({ ...t, id: t.id + (k + 1) / 10 })) : [t]);
+  commit();
+}
+function joinKids(task) {
+  const parts = state.tasks.filter(t => baseId(t) === baseId(task)), seen = parts.filter(isActive);
+  const whole = { ...task, id: baseId(task), owner: seen.every(t => t.owner === seen[0].owner) ? seen[0].owner : "shared" };
+  state.tasks = state.tasks.flatMap(t => t === parts[0] ? [whole] : parts.includes(t) ? [] : [t]);
+  commit();
+}
+function setKidCount(count) {
+  // Las tareas ya separadas ganan una copia para cada peque nuevo; las de los que se quitan quedan guardadas
+  const before = state.kidCount; state.kidCount = count;
+  for (let k = Math.max(1, before); k < count; k++) for (const t of state.tasks.filter(t => kidOf(t) === 0)) {
+    const id = baseId(t) + (k + 1) / 10; if (state.tasks.some(x => x.id === id)) continue;
+    const last = state.tasks.findLastIndex(x => baseId(x) === baseId(t)); state.tasks.splice(last + 1, 0, { ...t, id, owner: "na" });
+  }
+  if (!visibleAreas().includes(state.filter)) state.filter = ALL;
+  renderHousehold(); commit();
+}
+function renderHousehold() {
+  const n = state.kidCount;
+  $("subtitle").textContent = T.subtitle(n);
+  $("newArea").replaceChildren(...visibleAreas().map(a => el("option", { value: a, textContent: areaName(a) })));
+  $("pokeKids").replaceChildren(...Array.from({ length: n }, (_, k) => { const b = el("button", { type: "button", className: "poke", onclick: () => poke("kid" + k) }); b.setAttribute("aria-label", T.poke(kidName(k))); return b; }));
+  $("newWeight").replaceChildren(...[...WEIGHTS].reverse().map(w => el("option", { value: w, textContent: `${w}, ${T.weights[w].toLowerCase()}`, selected: w === 4 })));
+  renderFilters();
 }
 function renderTasks() {
-  const focusKey = document.activeElement?.dataset?.key;
-  const pressable = (label, pressed, key, onclick, title = "") => { const b = el("button", { type: "button", textContent: label, onclick, title }); b.dataset.key = key; b.setAttribute("aria-pressed", pressed); return b; };
-  const rows = state.tasks.filter(t => state.filter === "Todas" || t.cat === state.filter).map(t => {
-    const weights = el("div", { className: "weights" }, ...[[1, "Puntual"], [4, "Semanal o mental"], [10, "Diaria o física"]].map(([w, title]) => pressable(w, t.weight === w, `${t.id}-w${w}`, () => { t.weight = w; commit(); }, title)));
-    const owners = el("div", { className: "owners" }, ...[["p1", nameOf("p1")], ["shared", "Los dos"], ["p2", nameOf("p2")], ["out", "No aplica"]].map(([o, label]) => { const b = pressable(label, t.owner === o, `${t.id}-${o}`, () => assign(t, o)); b.dataset.owner = o; return b; }));
-    const li = el("li", { className: t.owner === "na" ? "pending" : "" }, iconCanvas(t.cat), el("strong", { textContent: t.name }), weights, owners);
-    if (t.custom) li.append(el("button", { type: "button", className: "remove", textContent: "Eliminar esta tarea", onclick: () => { state.tasks = state.tasks.filter(x => x !== t); commit(); } }));
+  const rows = activeTasks().filter(t => state.filter === ALL || t.cat === state.filter).map(t => {
+    const weights = el("div", { className: "weights" }, ...WEIGHTS.map(w => pressable(w, t.weight === w, `${t.id}-w${w}`, () => { t.weight = w; commit(); }, T.weights[w])));
+    const owners = el("div", { className: "owners" }, ...[["p1", nameOf("p1")], ["shared", T.both], ["p2", nameOf("p2")], ["out", T.notOurs]].map(([o, label]) => { const b = pressable(label, t.owner === o, `${t.id}-${o}`, () => assign(t, o)); b.dataset.owner = o; return b; }));
+    const li = el("li", { className: t.owner === "na" ? "pending" : "" }, iconCanvas(t.cat), el("strong", { textContent: taskLabel(t) }), weights, owners);
+    const extras = [];
+    if (t.cat === CRIANZA && kidOf(t) >= 0) extras.push(el("button", { type: "button", textContent: T.join, onclick: () => joinKids(t) }));
+    else if (t.cat === CRIANZA && state.kidCount > 1) extras.push(el("button", { type: "button", textContent: T.split, onclick: () => splitByKid(t) }));
+    if (t.custom) extras.push(el("button", { type: "button", className: "remove", textContent: T.remove, onclick: () => { state.tasks = state.tasks.filter(x => x !== t); commit(); } }));
+    if (extras.length) li.append(el("div", { className: "extras" }, ...extras));
     return li;
   });
-  $("tasks").replaceChildren(...rows); $("tasks").hidden = !state.listOpen;
-  if (focusKey) document.querySelector(`[data-key="${focusKey}"]`)?.focus({ preventScroll: true });
+  repaint($("tasks"), rows); $("tasks").hidden = !state.listOpen; $("game").classList.toggle("folded", !state.listOpen);
 }
 function commit() {
-  const wasWon = balance.mountain < .001;
-  balance = computeBalance(state.tasks); save();
+  const wasWon = balance.won;
+  balance = computeBalance(activeTasks()); save();
+  kidTargets = Array.from({ length: state.kidCount }, (_, k) => kidTarget(k));
+  [...$("pokeKids").children].forEach((b, k) => Object.assign(b.style, { left: kidTargets[k] / 3.2 + "%", top: "70%", width: state.kidCount > 1 ? "7.5%" : "10%", height: "28%", translate: "-50% 0" }));
   renderHud(); renderTalk(); renderAreas(); renderTasks(); drawBrandLogo();
-  const won = balance.mountain < .001;
-  if (won && !wasWon) { clearTimeout(spokenTimer); spoken = null; renderTalk(); showShout("¡EQUIPO!"); play(MOOD_SOUNDS.win); }
+  const { won } = balance;
+  if (won && !wasWon) { clearTimeout(spokenTimer); spoken = null; renderTalk(); showShout(T.shouts.win); play(MOOD_SOUNDS.win); }
   else if (wasWon && !won) showShout("VS");
   if (calm.matches) settle();
 }
@@ -745,54 +1078,103 @@ function assign(task, owner) {
   task.owner = previous === owner ? "na" : owner;
   commit();
   const people = { p1: ["p1"], p2: ["p2"], shared: ["p1", "p2"] }, hits = people[task.owner];
-  if (!hits || balance.mountain < .001) return;
+  if (!hits || balance.won) return;
   const area = AREAS[task.cat], gap = b => Math.abs(b.exact - 50);
   // Solo se celebra si el cambio acerca al 50/50: un traspaso, o entrar en la zona de equilibrio
   const cheer = before.assigned && gap(balance) < gap(before) && (people[previous] || (gap(before) > 5 && gap(balance) <= 5));
   for (const h of hits) view.flying.push({ icon: area.icon, age: 0, to: h === "p1" ? 42 : 258, hits: [h] });
-  speak(hits, drawLine(area.lines), cheer ? "¡BIEN!" : area.shout);
+  speak(hits, drawLine(T.areaLines[area.text]), cheer ? T.shouts.cheer : T.shouts[area.text]);
   if (cheer) { burstConfetti(); play(CHEER_SOUND); } else play({ wave: "square", notes: flat(.09, 330, 220 + task.weight * 20) });
   if (calm.matches) settle();
 }
 function poke(target) {
   view.hop[target] = 6;
-  if (target === "kid") { play(KID_SOUND); speak([], "", "¡JIJIJI!"); }
-  else if (target === "mountain") { play(MOUNTAIN_SOUND); speak([], "", balance.mountain < .001 ? "¡ME RINDO!" : "¡GRRR!"); }
+  if (target.startsWith("kid")) { play(KID_SOUND); speak([], "", T.shouts.kid); }
+  else if (target === "mountain") { play(MOUNTAIN_SOUND); speak([], "", balance.mountain < .001 ? T.shouts.surrender : T.shouts.mountain); }
   else {
     const mood = moodFor(balance, target);
-    play(MOOD_SOUNDS[mood]); speak([target], drawLine(MOOD_LINES[mood]));
+    play(MOOD_SOUNDS[mood]); speak([target], drawLine(T.moods[mood]));
   }
 }
 function openDialog(text, okLabel, onOk) { $("dialogText").textContent = text; $("dialogOk").hidden = !onOk; $("dialogOk").textContent = okLabel; $("dialogOk").onclick = () => { $("dialog").close(); onOk(); }; $("dialog").showModal(); }
 function startWith(next) { state = next; clearTimeout(spokenTimer); spoken = null; view.confetti = []; renderEverything(); showShout(restingShout()); }
-function renderEverything() { $("nameP1").value = state.p1; $("nameP2").value = state.p2; renderFilters(); commit(); }
+function applyLanguage() {
+  document.documentElement.lang = lang; T = TEXT[lang];
+  for (const n of document.querySelectorAll("[data-t]")) n.textContent = T[n.dataset.t];
+  for (const n of document.querySelectorAll("[data-label]")) n.setAttribute("aria-label", T[n.dataset.label]);
+  $("newName").placeholder = T.addPlaceholder; $("receiveLink").placeholder = T.sharePlaceholder;
+  for (const [id, n] of [["nameP1", 1], ["nameP2", 2]]) { $(id).placeholder = T.person(n); $(id).setAttribute("aria-label", T.person(n)); }
+  $("langs").replaceChildren(...LANGS.map(l => pressable(l.toUpperCase(), l === lang, "lang-" + l, () => { lang = l; store(LANG_KEY, l); applyLanguage(); renderEverything(); showShout(restingShout()); $("langs").querySelector("[aria-pressed=true]").focus(); }, { es: "Castellano", ca: "Català", en: "English" }[l])));
+  resting.p1 = {}; resting.p2 = {}; spoken = null;
+}
+function renderEverything() { $("nameP1").value = state.p1; $("nameP2").value = state.p2; renderHousehold(); commit(); }
 
-$("newArea").append(...Object.keys(AREAS).map(a => el("option", { value: a, textContent: a })));
 for (const [id, who] of [["nameP1", "p1"], ["nameP2", "p2"]]) $(id).addEventListener("input", e => { state[who] = e.target.value; commit(); });
 $("addForm").addEventListener("submit", e => {
   e.preventDefault(); const name = $("newName").value.trim(); if (!name) return;
   state.tasks.unshift({ id: Date.now(), name, cat: $("newArea").value, weight: Number($("newWeight").value), owner: "na", custom: true });
-  $("newName").value = ""; state.filter = "Todas"; state.listOpen = true; renderFilters(); commit(); notify(`«${name}» está la primera de la lista.`);
+  $("newName").value = ""; state.filter = ALL; state.listOpen = true; renderFilters(); commit(); notify(T.added(name));
 });
-const HELP = `Carga: los puntos de las tareas de cada persona. Si son de los dos, la mitad para cada una.
-
-Energía: 100 % si llevas la mitad de la carga o menos. Por encima, baja 2 puntos por cada punto de más. Al principio baja más despacio, hasta que hay bastante repartido.
-
-Montaña: lo que falta para ganar. Crece con las tareas sin repartir y con el desequilibrio. Cae a 0 cuando todo tiene dueño y nadie pasa del 55 %.
-
-El peque: se acerca a quien lleva más crianza, en proporción.
-
-Accesorios: los lleva quien hace al menos el 40 % de esa área.
-
-Confeti: sale cuando un cambio os acerca al 50/50.
-
-Copia: la partida se guarda sola en este navegador. "Guardar copia" la descarga en un archivo por si borras los datos o cambias de aparato.`;
-$("helpBtn").onclick = () => openDialog(HELP);
+$("helpBtn").onclick = () => openDialog(T.help);
 $("dialogClose").onclick = () => $("dialog").close();
-$("resetBtn").onclick = () => openDialog("Se borran el reparto, los nombres y las tareas que hayas añadido. Si quieres conservarlos, guarda antes una copia.", "Empezar de cero", () => startWith({ ...newState(), sound: state.sound }));
-$("swapBtn").onclick = () => { state.swap = !state.swap; commit(); };
+$("resetBtn").onclick = () => openDialog(T.resetAsk, T.resetBtn, () => startWith({ ...newState(), sound: state.sound }));
 $("soundBtn").onclick = () => { state.sound = !state.sound; save(); renderHud(); play(MOOD_SOUNDS.ok); };
-for (const [id, target] of [["pokeP1", "p1"], ["pokeP2", "p2"], ["pokeKid", "kid"], ["pokeMountain", "mountain"]]) $(id).onclick = () => poke(target);
+for (const [id, target] of [["pokeP1", "p1"], ["pokeP2", "p2"], ["pokeMountain", "mountain"]]) $(id).onclick = () => poke(target);
+
+/* ---------- Editor de personajes y peques ---------- */
+let castTarget = "p1";
+const isKid = () => castTarget.startsWith("kid"), castLook = () => isKid() ? state.looks.kids[castTarget.slice(3)] : state.looks[castTarget];
+const castLabel = target => target.startsWith("kid") ? kidName(target.slice(3) * 1) : nameOf(target);
+function drawPortrait() {
+  const g = $("portrait").getContext("2d"); g.imageSmoothingEnabled = false; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, PERSON_W, PERSON_H);
+  if (isKid()) { g.setTransform(1.8, 0, 0, 1.8, 0, 0); drawKid(g, castLook(), PERSON_W / 3.6, 66, view.tick, false); }
+  else g.drawImage(drawPerson(buffers.portrait, castLook(), "ok", new Set(), view.tick).canvas, 4, 0);
+}
+function choiceGroup(title, options, current, pick, cols, pairs = false) {
+  const grid = el("div", { className: "choices" + (pairs ? " pairs" : "") }); grid.style.setProperty("--cols", cols);
+  grid.append(...options.map(([value, label, swatch]) => {
+    const b = pressable(swatch ? "" : label, Array.isArray(current) ? current.includes(value) : current === value, `${title}-${value}`, () => pick(value));
+    if (swatch) { b.className = "swatch"; b.style.setProperty("--c", swatch); b.setAttribute("aria-label", `${title}: ${label}`); b.title = label; }
+    return b;
+  }));
+  return el("section", {}, el("h3", { textContent: title }), grid);
+}
+function renderCast() {
+  if (isKid() && castTarget.slice(3) >= state.kidCount) castTarget = "p1";
+  const kids = Array.from({ length: state.kidCount }, (_, k) => "kid" + k), tab = t => [t, castLabel(t)], choose = t => { castTarget = t; renderCast(); };
+  repaint($("castHome"), [
+    choiceGroup(T.kidsHome, [0, 1, 2, 3, 4].map(n => [n, `${n}`]), state.kidCount, n => { setKidCount(n); renderCast(); }, 5),
+    choiceGroup(T.who, ["p1", "p2"].map(tab), castTarget, choose, 2),
+    ...(kids.length ? [el("section", {}, choiceGroup("kids", kids.map(tab), castTarget, choose, kids.length).lastChild)] : [])
+  ]);
+  const look = castLook(), set = key => value => { look[key] = value; lookChanged(); }, colors = (list, label) => list.map(([tone], i) => [i, label(i), tone]);
+  const name = el("input", { id: "castName", maxLength: isKid() ? 14 : 18, value: isKid() ? look.name : state[castTarget], placeholder: isKid() ? T.kid(castTarget.slice(3) * 1 + 1) : castLabel(castTarget), oninput: e => {
+    if (isKid()) look.name = e.target.value; else { state[castTarget] = e.target.value; $(castTarget === "p1" ? "nameP1" : "nameP2").value = e.target.value; }
+    $("castHome").querySelector(`[data-key$="-${castTarget}"]`).textContent = castLabel(castTarget); commit();
+  } });
+  name.dataset.key = "name"; name.setAttribute("aria-label", T.nameLabel);
+  const extras = Object.entries(T.extras).filter(([k]) => !isKid() || k !== "beard");
+  repaint($("castOptions"), [
+    el("section", {}, el("h3", { textContent: T.nameLabel }), name),
+    choiceGroup(T.skin, colors(SKINS, i => T.tone(i + 1)), look.skin, set("skin"), 6),
+    choiceGroup(T.hair, Object.entries(T.hairStyles), look.hair, set("hair"), 4, true),
+    choiceGroup(T.hairColor, colors(HAIR_COLORS, i => T.hairColors[i]), look.hairColor, set("hairColor"), 8),
+    ...(isKid() ? [] : [choiceGroup(T.outfit, Object.entries(T.outfits), look.outfit, set("outfit"), 4, true)]),
+    choiceGroup(T.clothes, colors(CLOTHES, i => T.clothesColors[i]), look.color, set("color"), 8),
+    choiceGroup(T.details, extras, extras.map(([k]) => k).filter(k => look[k]), k => { look[k] = !look[k]; lookChanged(); }, extras.length, !isKid())
+  ]);
+  drawPortrait();
+}
+function lookChanged() { save(); renderCast(); if (calm.matches) drawScene(); }
+$("castBtn").onclick = () => { renderCast(); $("cast").showModal(); $("cast").scrollTop = 0; };
+$("castDone").onclick = () => $("cast").close();
+// Al azar cambia el estilo; las ayudas (audífono y silla) solo las pone o quita cada persona
+$("castRandom").onclick = () => {
+  const any = list => list[Math.floor(Math.random() * list.length)], look = castLook();
+  for (const k in LOOK_RANGES) look[k] = any(LOOK_RANGES[k]);
+  look.earrings = any([true, false]); if (!isKid()) look.beard = any([true, false]);
+  lookChanged();
+};
 
 /* ---------- Sugerencias: rotan cada 8 s y paran mientras se leen ---------- */
 $("tipBtn").onclick = () => {
@@ -801,80 +1183,61 @@ $("tipBtn").onclick = () => {
 };
 setInterval(() => { if (tips.length > 1 && !$("tipBox").matches(":hover, :focus-within")) { tipIndex = (tipIndex + 1) % tips.length; renderTip(); } }, 8000);
 
-/* ---------- Enlace con el reparto dentro: viaja detrás de #, no pasa por ningún servidor ---------- */
+/* ---------- Compartir: enlace con el reparto dentro: viaja detrás de #, no pasa por ningún servidor ---------- */
 const LINK_PREFIX = "#reparto-", OPENED_LINK_KEY = "monkisoft_hogar_enlace_abierto";
+const LOOK_KEYS = [...Object.keys(LOOK_RANGES), ...EXTRAS];
+const packLook = look => [...LOOK_KEYS.map(k => LOOK_RANGES[k] ? LOOK_RANGES[k].indexOf(look[k]) : +look[k]), look.name];
+const unpackLook = pack => pack && { ...Object.fromEntries(LOOK_KEYS.map((k, i) => [k, LOOK_RANGES[k] ? LOOK_RANGES[k][pack[i]] : !!pack[i]])), name: pack.at(-1) };
 function encodeGame() {
   const tasks = state.tasks.map(t => t.custom ? [t.id, t.weight, t.owner, t.name, t.cat] : [t.id, t.weight, t.owner]);
-  const bytes = new TextEncoder().encode(JSON.stringify([state.p1, state.p2, state.swap ? 1 : 0, tasks]));
+  const bytes = new TextEncoder().encode(JSON.stringify([state.p1, state.p2, 0, tasks, [packLook(state.looks.p1), packLook(state.looks.p2), state.looks.kids.slice(0, state.kidCount).map(packLook)]]));
   return btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 }
 function decodeGame(code) {
   const bytes = Uint8Array.from(atob(code.replaceAll("-", "+").replaceAll("_", "/")), c => c.charCodeAt(0));
-  const [p1, p2, swap, list] = JSON.parse(new TextDecoder().decode(bytes));
+  const [p1, p2, swap, list, cast] = JSON.parse(new TextDecoder().decode(bytes));
   const base = Object.fromEntries(newState().tasks.map(t => [t.id, t]));
-  const tasks = list.map(([id, weight, owner, name, cat]) => name ? { id, weight, owner, name, cat, custom: true } : { ...base[id], weight, owner });
-  return { ...parseState(JSON.stringify({ p1, p2, swap: !!swap, tasks })), sound: state.sound };
+  const tasks = list.map(([id, weight, owner, name, cat]) => name ? { id, weight, owner, name, cat, custom: true } : { ...base[Math.floor(id)], id, weight, owner });
+  return { ...parseState(JSON.stringify({ p1, p2, swap: !!swap, tasks, ...(cast && { kidCount: cast[2].length, looks: { p1: unpackLook(cast[0]), p2: unpackLook(cast[1]), kids: cast[2].map(unpackLook) } }) })), sound: state.sound };
 }
-function openLinkedGame() {
-  if (!location.hash.startsWith(LINK_PREFIX)) return;
-  const code = location.hash.slice(LINK_PREFIX.length);
-  // La dirección conserva el reparto para que el icono de inicio lo lleve. Un enlace ya aceptado
-  // no vuelve a pisar los cambios hechos después, salvo que aquí no quede nada repartido
+function receiveGame(code) {
+  // Un enlace ya aceptado no vuelve a pisar los cambios hechos después, salvo que aquí no quede nada repartido
   const isEmpty = !state.tasks.some(t => t.owner !== "na");
   try {
     if (!isEmpty && code === localStorage.getItem(OPENED_LINK_KEY)) return;
     const next = decodeGame(code);
     const accept = () => { store(OPENED_LINK_KEY, code); startWith(next); };
     if (isEmpty || code === encodeGame()) return accept();
-    openDialog(`Este enlace trae el reparto de ${next.p1} y ${next.p2}.\n\nSi lo abres, sustituye al que tienes en este aparato.`, "Ver el del enlace", accept);
-  } catch (err) { openDialog("El enlace está incompleto o dañado. Pide que te lo manden otra vez.\n\n" + err.message); }
+    openDialog(T.linkAsk(next.p1 || T.person(1), next.p2 || T.person(2)), T.linkOk, accept);
+  } catch (err) { openDialog(`${T.linkBad}\n\n(${err.message})`); }
 }
+// La dirección conserva el reparto para que el icono de inicio lo lleve
+const openLinkedGame = () => { if (location.hash.startsWith(LINK_PREFIX)) receiveGame(location.hash.slice(LINK_PREFIX.length)); };
 addEventListener("hashchange", openLinkedGame);
-const pageKind = location.protocol.startsWith("http") ? "web" : "file";
-$("linkBtn").hidden = pageKind === "embedded";
-$("linkBtn").onclick = async () => {
-  if (pageKind === "file") return openDialog("Este juego está abierto desde un archivo de tu aparato, así que su enlace no le funcionaría a nadie más.\n\nÁbrelo desde la web donde lo hayas subido y copia el enlace allí.");
-  if (!balance.assigned) return openDialog("Aquí no hay nada repartido todavía, así que el enlace iría vacío.\n\nPulsa antes \"Cargar copia\" o reparte alguna tarea.");
-  const link = location.origin + location.pathname + LINK_PREFIX + encodeGame();
-  try { await navigator.clipboard.writeText(link); notify("Enlace copiado con el reparto de ahora. Pégalo en WhatsApp."); }
-  catch (err) { openDialog("Copia este enlace:\n\n" + link); }
-};
 
-// Cada 12 s uno de los dos cambia de frase, por turnos
-let nextTalker = "p1";
-setInterval(() => { if (spoken) return; resting[nextTalker] = {}; nextTalker = nextTalker === "p1" ? "p2" : "p1"; renderTalk(); }, 12000);
-
-/* ---------- Copia de seguridad en archivo ---------- */
-async function saveFile(filename, text) {
-  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-  el("a", { href: url, download: filename }).click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-$("backupBtn").onclick = async () => {
-  const d = new Date(), day = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-");
-  const text = JSON.stringify({ author: "MonkiSoft", savedOn: day, ...state }, null, 1);
-  try { await saveFile(`dos-contra-la-montana-${day}.json`, text); notify("Copia creada. Guárdala fuera del navegador: en tu nube o en un correo a ti."); }
-  catch (err) { notify("No se ha guardado la copia: " + err.message); }
-};
-$("restoreBtn").onclick = () => $("restoreFile").click();
-$("restoreFile").onchange = async e => {
-  const file = e.target.files[0]; if (!file) return;
+const PUBLIC_URL = "https://elmonoamelio.github.io/montana/";
+const gameUrl = location.protocol.startsWith("http") ? location.origin + location.pathname : PUBLIC_URL;
+// En el móvil abre el menú de compartir del sistema; en el ordenador copia el enlace
+async function sendLink(url) {
+  $("share").close();
   try {
-    const next = parseState(await file.text()), done = next.tasks.filter(t => t.owner !== "na").length;
-    openDialog(`Copia de ${next.p1} y ${next.p2}: ${next.tasks.length} tareas, ${done} repartidas.\n\nSustituye a la partida que tienes ahora.`, "Cargar copia", () => { startWith(next); notify("Copia cargada."); });
-  } catch (err) { openDialog("Este archivo no es una copia válida: " + err.message); }
-  e.target.value = "";
-};
-$("copyBtn").onclick = async () => {
-  const line = who => `${nameOf(who)}: ${balance.pct[who]} % (${balance.pts[who].toLocaleString("es")} puntos)`;
-  const text = balance.assigned ? `Dos contra la montaña, reparto del hogar\n${line("p1")}\n${line("p2")}\nMontaña: ${$("bossInfo").textContent}\n${tips[0].text}\nMonkiSoft` : "Todavía no hay tareas repartidas.";
-  if (!balance.assigned) return openDialog(text);
-  try { await navigator.clipboard.writeText(text); notify("Resumen copiado."); }
-  catch (err) { openDialog(text + "\n\n(El navegador no deja copiar solo: selecciona el texto.)"); }
+    if (navigator.share && matchMedia("(pointer:coarse)").matches) return await navigator.share({ url });
+    await navigator.clipboard.writeText(url); notify(T.copied);
+  } catch (err) { if (err.name !== "AbortError") openDialog(T.copyByHand(url)); }
+}
+$("shareBtn").onclick = () => { $("receiveLink").value = ""; $("share").showModal(); };
+$("shareClose").onclick = () => $("share").close();
+$("shareEmpty").onclick = () => sendLink(gameUrl);
+$("shareOurs").onclick = () => { if (balance.assigned) return sendLink(gameUrl + LINK_PREFIX + encodeGame()); $("share").close(); openDialog(T.nothingYet); };
+$("receiveForm").onsubmit = e => {
+  e.preventDefault(); $("share").close();
+  const code = $("receiveLink").value.trim().split(LINK_PREFIX)[1];
+  if (code) receiveGame(code); else openDialog(T.linkBad);
 };
 calm.addEventListener("change", () => calm.matches ? settle() : requestAnimationFrame(loop));
 
-renderEverything();
-if (balance.mountain < .001) showShout("¡EQUIPO!");
+applyLanguage(); renderEverything();
+showShout(restingShout());
 settle();
 if (!calm.matches) requestAnimationFrame(loop);
 openLinkedGame();
