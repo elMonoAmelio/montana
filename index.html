@@ -23,7 +23,7 @@
 body{background:var(--sun) radial-gradient(var(--sun-dot) 28%,transparent 30%) 0 0/14px 14px;color:var(--ink);font:400 21px/1.25 Jersey,system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit;border-radius:0}
 button{cursor:pointer;min-height:44px;padding:6px 14px;border:3px solid var(--ink);background:var(--paper);font-weight:700}
-button:hover{background:#ffe98a}
+@media(hover:hover){button:hover{background:#ffe98a}}
 :focus-visible{outline:4px solid var(--ink);outline-offset:2px}
 .wrap{max-width:1360px;margin:auto;padding:0 16px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -125,12 +125,12 @@ h2{font-size:28px;line-height:1.1}
 .add{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .add input,.add button{grid-column:1/-1}
 .add input,.add select{min-height:44px;border:3px solid var(--ink);background:#fff;padding:6px 10px;width:100%}
-.solid{background:var(--ink);color:#fff}.solid:hover{background:#443a55}
+.solid{background:var(--ink);color:#fff}@media(hover:hover){.solid:hover{background:#443a55}}
 @media(max-width:560px){.owners{gap:4px}.owners button{font-size:17px;padding:2px 0}}
 </style>
 <section class="board" aria-label="Tareas">
   <h2>¿Quién se la queda?</h2>
-  <p>Puntos por desgaste: 10 si es diaria o física, 4 si es semanal o mental, 1 si es puntual. Pulsa otra vez una opción para quitarla.</p>
+  <p>Puntos por desgaste: 10 si es diaria o física, 4 si es semanal o mental, 1 si es puntual. Pulsa otra vez una opción para quitarla, o un filtro para plegar la lista.</p>
   <div class="filters" id="filters"></div>
   <ul class="tasks" id="tasks"></ul>
   <form class="add sheet" id="addForm">
@@ -189,23 +189,34 @@ dialog div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
 const STORAGE_KEY = "monkisoft_hogar_1hijo_v4"; // misma clave y mismos id que la v4: conserva lo guardado
 const HOGAR = "Hogar y Limpieza", COMIDAS = "Comidas", CRIANZA = "Crianza (1 Hijo)", MANTEN = "Mantenimiento y Plantas", GESTION = "Gestión y Logística";
 const AREAS = {
-  [HOGAR]:   { icon: "bucket",   shout: "¡FRUS!",  lines: ["¿Quién ha dejado esto aquí?", "Fregona en mano."] },
-  [COMIDAS]: { icon: "pot",      shout: "¡CLONC!", lines: ["¿Qué hay de cena? Pues eso.", "¡Marchando macarrones!"] },
-  [CRIANZA]: { icon: "bear",     shout: "¡YUJU!",  lines: ["¿Dónde está el otro zapato?", "Cinco minutos y al baño."] },
-  [MANTEN]:  { icon: "plant",    shout: "¡ÑIC!",   lines: ["Esto lo arreglo yo… creo.", "¿Y la llave del 10?"] },
-  [GESTION]: { icon: "envelope", shout: "¡RIIING!",lines: ["Su llamada es importante…", "¿Dónde está esa factura?"] }
+  [HOGAR]:   { icon: "bucket",   shout: "¡FRUS!",  lines: ["¿Quién ha dejado esto aquí?", "Fregona en mano.", "Esto estaba limpio hace diez minutos.", "Cuidado, que está mojado.", "He encontrado tres calcetines viudos.", "La pelusa ya tiene nombre.", "Limpio hoy, sucio mañana."] },
+  [COMIDAS]: { icon: "pot",      shout: "¡CLONC!", lines: ["¿Qué hay de cena? Pues eso.", "¡Marchando macarrones!", "Hoy toca nevera creativa.", "¿Verdura? La escondo en el puré.", "Que nadie toque, que quema.", "Cinco minutos y a la mesa.", "El táper es mi superpoder."] },
+  [CRIANZA]: { icon: "bear",     shout: "¡YUJU!",  lines: ["¿Dónde está el otro zapato?", "Cinco minutos y al baño.", "Un cuento más. Solo uno.", "Lávate los dientes. Sí, otra vez.", "No, el parque no cierra ahora mismo.", "¿Quién quiere peinarse? Nadie, vale.", "Abrigo, mochila y… ¡el abrigo!"] },
+  [MANTEN]:  { icon: "plant",    shout: "¡ÑIC!",   lines: ["Esto lo arreglo yo… creo.", "¿Y la llave del 10?", "Me ha sobrado un tornillo.", "La planta me mira mal.", "Con cinta americana aguanta.", "Lo vi en un vídeo, es facilísimo.", "¿Eso hacía ruido antes?"] },
+  [GESTION]: { icon: "envelope", shout: "¡RIIING!",lines: ["Su llamada es importante…", "¿Dónde está esa factura?", "La contraseña era… no.", "Falta un papel. Siempre falta uno.", "Vuelva usted mañana.", "Lo apunto o se me olvida.", "¿El seguro cubre esto?"] }
 };
 const MOOD_LINES = {
-  idle: "¿Empezamos?", ok: "Así, sí.", sweat: "Uf, esto va subiendo.", tired: "Necesito un café. O tres.",
-  ko: "Que alguien me recoja a mí.", whistle: "Fiu, fiu… no he visto nada.", sofa: "¿Ayuda? ¿No? Genial.",
-  sleep: "Zzz… cinco minutitos…", win: "¡Chócala!"
+  idle: ["¿Empezamos?", "¡Eh, que hago cosquillas!", "¿Jugamos o qué?", "Esa montaña me está mirando.", "Yo caliento, tú reparte.", "¿Quién dijo miedo?", "Va, la primera es la que cuesta.", "A la de tres. Una…", "Traigo guantes y buena actitud.", "No muerde. Creo."],
+  ok: ["Así, sí.", "Hoy por ti, mañana por mí.", "Qué bien se nos da esto.", "Esto es ir a medias de verdad.", "Ni tuyo ni mío: nuestro.", "Podría acostumbrarme.", "Me queda energía para el postre.", "Que alguien nos haga una foto.", "Equilibrio nivel yogui.", "Sin discutir. Que conste."],
+  sweat: ["Uf, esto va subiendo.", "¿Me echas una mano?", "Esto no baja solo…", "¿Hace calor o soy yo?", "Tranqui, controlo. Más o menos.", "Otra más y me siento.", "Se me acumula el trabajo.", "No es queja, es un dato.", "¿Tú qué tal por ahí?", "Me falta un brazo."],
+  tired: ["Necesito un café. O tres.", "Cinco minutos sin hacer nada. Cinco.", "¿Ya es viernes?", "He entrado aquí a por algo…", "Mis ojeras tienen ojeras.", "Hoy ceno de pie, como siempre.", "¿Quién ha apagado mis pilas?", "Estoy en modo ahorro.", "Si me siento, no me levanto.", "Lo mío es agujeta de alma."],
+  ko: ["Que alguien me recoja a mí.", "No siento las piernas.", "Decidle a la lavadora que me rindo.", "¿Cuántos dedos hay? Siete.", "Veo estrellitas. Son monas.", "Dejadme aquí, el suelo está fresco.", "Pido cambio. ¡Cambio!", "Reiniciando… error.", "La montaña 1, yo 0.", "¿Dónde se firma la baja?"],
+  whistle: ["Fiu, fiu… no he visto nada.", "¿Quién, yo?", "Ahora iba, ahora iba.", "Justo lo iba a hacer.", "¿Eso era mío? Anda.", "Qué techo más bonito.", "Pensaba que ya estaba hecho.", "Mañana sin falta.", "Yo superviso, que también cansa.", "Me pillas atándome el zapato."],
+  sofa: ["¿Ayuda? ¿No? Genial.", "¡Que me tapas la tele!", "Un capítulo más y voy.", "El sofá me necesita.", "Estoy guardando el sitio.", "¿Me traes agua, ya que estás de pie?", "Es que se me enfría el cojín.", "Descansar también es una tarea.", "Te animo desde aquí. ¡Vamos!", "Ya si eso, luego."],
+  sleep: ["Zzz… cinco minutitos…", "Mmm… ¿ya es de día?", "No estoy… Zzz…", "Zzz… friego mañana…", "Shhh, que me despiertas.", "Zzz… cinco más…", "Sueño que ya está todo hecho.", "Zzz… eso le toca a… Zzz…", "Baja el volumen de la fregona.", "Zzz… macarrones… Zzz…"],
+  win: ["¡Chócala!", "¡Menudo equipo!", "¿Lo celebramos con pizza?", "¡Montaña, a tu casa!", "¡Lo hemos petado!", "Hoy friega el lavavajillas.", "¡Dos contra una y ganamos!", "Que conste en acta.", "Esto merece siesta.", "¡Otra, otra! No, es broma."]
 };
-const POKE_LINES = {
-  idle: ["¡Eh, que hago cosquillas!", "¿Jugamos o qué?"], ok: ["Hoy por ti, mañana por mí.", "Qué bien se nos da esto."],
-  sweat: ["¿Me echas una mano?", "Esto no baja solo…"], tired: ["Cinco minutos sin hacer nada. Cinco.", "¿Ya es viernes?"],
-  ko: ["No siento las piernas.", "Decidle a la lavadora que me rindo."], whistle: ["¿Quién, yo?", "Ahora iba, ahora iba."],
-  sofa: ["¡Que me tapas la tele!", "Un capítulo más y voy."], sleep: ["Mmm… ¿ya es de día?", "No estoy… Zzz…"], win: ["¡Menudo equipo!", "¿Lo celebramos con pizza?"]
-};
+// Saca frases al azar sin repetir ninguna hasta que han salido todas
+const lineBags = new Map();
+function drawLine(lines) {
+  let bag = lineBags.get(lines);
+  if (!bag || !bag.pending.length) {
+    const last = bag?.last, pending = lines.filter(l => l !== last);
+    for (let i = pending.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pending[i], pending[j]] = [pending[j], pending[i]]; }
+    lineBags.set(lines, bag = { pending, last });
+  }
+  return bag.last = bag.pending.pop();
+}
 const DEFAULT_TASKS = [
   [13, "Rutina de mañana y vestir al niño/a", CRIANZA, 10],
   [14, "Baño e higiene del niño/a", CRIANZA, 10],
@@ -240,7 +251,7 @@ const DEFAULT_TASKS = [
   [25, "Ordenar trastero, altillos y donaciones", MANTEN, 1]
 ];
 // owner: "p1" | "p2" | "shared" | "out" (no aplica) | "na" (sin repartir)
-const newState = () => ({ p1: "Persona 1", p2: "Persona 2", filter: "Todas", swap: false, sound: true, dismissed: [],
+const newState = () => ({ p1: "Persona 1", p2: "Persona 2", filter: "Todas", listOpen: true, swap: false, sound: true, dismissed: [],
   tasks: DEFAULT_TASKS.map(([id, name, cat, weight]) => ({ id, name, cat, weight, owner: "na", custom: false })) });
 
 const $ = id => document.getElementById(id);
@@ -268,7 +279,7 @@ function parseState(text) {
   });
   const base = newState();
   return { p1: String(raw.p1 ?? base.p1).slice(0, 18), p2: String(raw.p2 ?? base.p2).slice(0, 18), filter: AREAS[raw.filter] ? raw.filter : base.filter,
-    swap: !!raw.swap, sound: raw.sound !== false, dismissed: Array.isArray(raw.dismissed) ? raw.dismissed.map(String) : [], tasks: splitDoubleTasks(tasks) };
+    listOpen: raw.listOpen !== false, swap: !!raw.swap, sound: raw.sound !== false, dismissed: Array.isArray(raw.dismissed) ? raw.dismissed.map(String) : [], tasks: splitDoubleTasks(tasks) };
 }
 function readSavedState() {
   try {
@@ -661,8 +672,14 @@ function speak(hits, text, shout) {
   clearTimeout(spokenTimer); spokenTimer = setTimeout(() => { spoken = null; renderTalk(); if (shout) showShout(restingShout()); }, 2400);
 }
 function showShout(text) { const s = $("shout"); s.textContent = text; s.classList.remove("pop"); void s.offsetWidth; s.classList.add("pop"); }
+const resting = { p1: {}, p2: {} };
+function restingLine(who) {
+  const mood = moodFor(balance, who);
+  if (resting[who].mood !== mood) resting[who] = { mood, text: drawLine(MOOD_LINES[mood]) };
+  return resting[who].text;
+}
 function renderTalk() {
-  for (const [who, id] of [["p1", "sayP1"], ["p2", "sayP2"]]) $(id).textContent = spoken?.hits.includes(who) ? spoken.text : MOOD_LINES[moodFor(balance, who)];
+  for (const [who, id] of [["p1", "sayP1"], ["p2", "sayP2"]]) $(id).textContent = spoken?.hits.includes(who) ? spoken.text : restingLine(who);
 }
 let tips = [], tipIndex = 0;
 function renderTip() {
@@ -684,7 +701,7 @@ function renderHud() {
   $("pokeKid").style.left = kidTarget() / 3.2 + "%";
   for (const [who, id] of [["p1", "pokeP1"], ["p2", "pokeP2"]]) $(id).setAttribute("aria-label", "Pulsar a " + nameOf(who));
   $("soundBtn").textContent = state.sound ? "Sonido: sí" : "Sonido: no";
-  $("scene").setAttribute("aria-label", `${nameOf("p1")}: ${MOOD_LINES[moodFor(balance, "p1")]} ${nameOf("p2")}: ${MOOD_LINES[moodFor(balance, "p2")]} Montaña al ${life} %.`);
+  $("scene").setAttribute("aria-label", `${nameOf("p1")}: ${restingLine("p1")} ${nameOf("p2")}: ${restingLine("p2")} Montaña al ${life} %.`);
 }
 function renderAreas() {
   $("areas").replaceChildren(...Object.keys(AREAS).map(a => {
@@ -693,8 +710,13 @@ function renderAreas() {
     return el("div", { className: "area" }, iconCanvas(a), el("strong", { textContent: a }), bars, el("p", { textContent: sum ? `${nameOf("p1")}: ${share} %\n${nameOf("p2")}: ${100 - share} %` : "Sin repartir" }));
   }));
 }
+// Pulsar el filtro que ya está activo contrae la lista; cualquier otro la abre
+function chooseFilter(name) {
+  state.listOpen = !(state.listOpen && state.filter === name); state.filter = name;
+  save(); renderFilters(); renderTasks();
+}
 function renderFilters() {
-  $("filters").replaceChildren(...["Todas", ...Object.keys(AREAS)].map(f => { const b = el("button", { type: "button", textContent: f, onclick: () => { state.filter = f; save(); renderFilters(); renderTasks(); } }); b.setAttribute("aria-pressed", state.filter === f); return b; }));
+  $("filters").replaceChildren(...["Todas", ...Object.keys(AREAS)].map(f => { const b = el("button", { type: "button", textContent: f, onclick: () => chooseFilter(f) }); b.setAttribute("aria-pressed", state.listOpen && state.filter === f); return b; }));
 }
 function renderTasks() {
   const focusKey = document.activeElement?.dataset?.key;
@@ -706,7 +728,7 @@ function renderTasks() {
     if (t.custom) li.append(el("button", { type: "button", className: "remove", textContent: "Eliminar esta tarea", onclick: () => { state.tasks = state.tasks.filter(x => x !== t); commit(); } }));
     return li;
   });
-  $("tasks").replaceChildren(...rows);
+  $("tasks").replaceChildren(...rows); $("tasks").hidden = !state.listOpen;
   if (focusKey) document.querySelector(`[data-key="${focusKey}"]`)?.focus({ preventScroll: true });
 }
 function commit() {
@@ -728,7 +750,7 @@ function assign(task, owner) {
   // Solo se celebra si el cambio acerca al 50/50: un traspaso, o entrar en la zona de equilibrio
   const cheer = before.assigned && gap(balance) < gap(before) && (people[previous] || (gap(before) > 5 && gap(balance) <= 5));
   for (const h of hits) view.flying.push({ icon: area.icon, age: 0, to: h === "p1" ? 42 : 258, hits: [h] });
-  speak(hits, area.lines[task.id % area.lines.length], cheer ? "¡BIEN!" : area.shout);
+  speak(hits, drawLine(area.lines), cheer ? "¡BIEN!" : area.shout);
   if (cheer) { burstConfetti(); play(CHEER_SOUND); } else play({ wave: "square", notes: flat(.09, 330, 220 + task.weight * 20) });
   if (calm.matches) settle();
 }
@@ -737,11 +759,10 @@ function poke(target) {
   if (target === "kid") { play(KID_SOUND); speak([], "", "¡JIJIJI!"); }
   else if (target === "mountain") { play(MOUNTAIN_SOUND); speak([], "", balance.mountain < .001 ? "¡ME RINDO!" : "¡GRRR!"); }
   else {
-    const mood = moodFor(balance, target), lines = POKE_LINES[mood];
-    pokeCount[target]++; play(MOOD_SOUNDS[mood]); speak([target], lines[pokeCount[target] % lines.length]);
+    const mood = moodFor(balance, target);
+    play(MOOD_SOUNDS[mood]); speak([target], drawLine(MOOD_LINES[mood]));
   }
 }
-const pokeCount = { p1: 0, p2: 1 };
 function openDialog(text, okLabel, onOk) { $("dialogText").textContent = text; $("dialogOk").hidden = !onOk; $("dialogOk").textContent = okLabel; $("dialogOk").onclick = () => { $("dialog").close(); onOk(); }; $("dialog").showModal(); }
 function startWith(next) { state = next; clearTimeout(spokenTimer); spoken = null; view.confetti = []; renderEverything(); showShout(restingShout()); }
 function renderEverything() { $("nameP1").value = state.p1; $("nameP2").value = state.p2; renderFilters(); commit(); }
@@ -751,7 +772,7 @@ for (const [id, who] of [["nameP1", "p1"], ["nameP2", "p2"]]) $(id).addEventList
 $("addForm").addEventListener("submit", e => {
   e.preventDefault(); const name = $("newName").value.trim(); if (!name) return;
   state.tasks.unshift({ id: Date.now(), name, cat: $("newArea").value, weight: Number($("newWeight").value), owner: "na", custom: true });
-  $("newName").value = ""; state.filter = "Todas"; renderFilters(); commit(); notify(`«${name}» está la primera de la lista.`);
+  $("newName").value = ""; state.filter = "Todas"; state.listOpen = true; renderFilters(); commit(); notify(`«${name}» está la primera de la lista.`);
 });
 const HELP = `Carga: los puntos de las tareas de cada persona. Si son de los dos, la mitad para cada una.
 
@@ -818,6 +839,10 @@ $("linkBtn").onclick = async () => {
   try { await navigator.clipboard.writeText(link); notify("Enlace copiado con el reparto de ahora. Pégalo en WhatsApp."); }
   catch (err) { openDialog("Copia este enlace:\n\n" + link); }
 };
+
+// Cada 12 s uno de los dos cambia de frase, por turnos
+let nextTalker = "p1";
+setInterval(() => { if (spoken) return; resting[nextTalker] = {}; nextTalker = nextTalker === "p1" ? "p2" : "p1"; renderTalk(); }, 12000);
 
 /* ---------- Copia de seguridad en archivo ---------- */
 async function saveFile(filename, text) {
