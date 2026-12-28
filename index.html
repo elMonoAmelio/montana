@@ -785,14 +785,15 @@ function decodeGame(code) {
 function openLinkedGame() {
   if (!location.hash.startsWith(LINK_PREFIX)) return;
   const code = location.hash.slice(LINK_PREFIX.length);
-  // La dirección conserva el reparto para que el icono de inicio lo lleve; cada enlace se aplica una sola vez
-  if (code === localStorage.getItem(OPENED_LINK_KEY)) return;
+  // La dirección conserva el reparto para que el icono de inicio lo lleve. Un enlace ya aceptado
+  // no vuelve a pisar los cambios hechos después, salvo que aquí no quede nada repartido
+  const isEmpty = !state.tasks.some(t => t.owner !== "na");
+  if (!isEmpty && code === localStorage.getItem(OPENED_LINK_KEY)) return;
   try {
     const next = decodeGame(code);
-    localStorage.setItem(OPENED_LINK_KEY, code);
-    if (code === encodeGame()) return;
-    if (!state.tasks.some(t => t.owner !== "na")) return startWith(next);
-    openDialog(`Este enlace trae el reparto de ${next.p1} y ${next.p2}.\n\nSi lo abres, sustituye al que tienes en este aparato.`, "Ver el del enlace", () => startWith(next));
+    const accept = () => { localStorage.setItem(OPENED_LINK_KEY, code); startWith(next); };
+    if (isEmpty || code === encodeGame()) return accept();
+    openDialog(`Este enlace trae el reparto de ${next.p1} y ${next.p2}.\n\nSi lo abres, sustituye al que tienes en este aparato.`, "Ver el del enlace", accept);
   } catch (err) { openDialog("El enlace está incompleto o dañado. Pide que te lo manden otra vez.\n\n" + err.message); }
 }
 addEventListener("hashchange", openLinkedGame);
@@ -800,6 +801,7 @@ const pageKind = location.protocol.startsWith("http") ? "web" : "file";
 $("linkBtn").hidden = pageKind === "embedded";
 $("linkBtn").onclick = async () => {
   if (pageKind === "file") return openDialog("Este juego está abierto desde un archivo de tu aparato, así que su enlace no le funcionaría a nadie más.\n\nÁbrelo desde la web donde lo hayas subido y copia el enlace allí.");
+  if (!balance.assigned) return openDialog("Aquí no hay nada repartido todavía, así que el enlace iría vacío.\n\nPulsa antes \"Cargar copia\" o reparte alguna tarea.");
   const link = location.origin + location.pathname + LINK_PREFIX + encodeGame();
   try { await navigator.clipboard.writeText(link); notify("Enlace copiado con el reparto de ahora. Pégalo en WhatsApp."); }
   catch (err) { openDialog("Copia este enlace:\n\n" + link); }
