@@ -266,10 +266,11 @@ function readSavedState() {
   } catch (err) { notify("No se ha podido leer la partida guardada: " + err.message); }
   return newState();
 }
-function save() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function store(key, value) {
+  try { localStorage.setItem(key, value); }
   catch (err) { notify("Este navegador no deja guardar la partida: " + err.message); }
 }
+const save = () => store(STORAGE_KEY, JSON.stringify(state));
 let state = readSavedState();
 
 /* ---------- Cálculo: única fuente de puntos ---------- */
@@ -788,10 +789,10 @@ function openLinkedGame() {
   // La dirección conserva el reparto para que el icono de inicio lo lleve. Un enlace ya aceptado
   // no vuelve a pisar los cambios hechos después, salvo que aquí no quede nada repartido
   const isEmpty = !state.tasks.some(t => t.owner !== "na");
-  if (!isEmpty && code === localStorage.getItem(OPENED_LINK_KEY)) return;
   try {
+    if (!isEmpty && code === localStorage.getItem(OPENED_LINK_KEY)) return;
     const next = decodeGame(code);
-    const accept = () => { localStorage.setItem(OPENED_LINK_KEY, code); startWith(next); };
+    const accept = () => { store(OPENED_LINK_KEY, code); startWith(next); };
     if (isEmpty || code === encodeGame()) return accept();
     openDialog(`Este enlace trae el reparto de ${next.p1} y ${next.p2}.\n\nSi lo abres, sustituye al que tienes en este aparato.`, "Ver el del enlace", accept);
   } catch (err) { openDialog("El enlace está incompleto o dañado. Pide que te lo manden otra vez.\n\n" + err.message); }
