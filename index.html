@@ -48,6 +48,9 @@ h1{font:400 clamp(32px,4vw,48px)/1 Arcade,monospace}
 .fighter small,.boss small{grid-column:1/-1;font-size:18px;line-height:1.1}
 .gauge{grid-column:1/-1;height:12px;border:3px solid var(--ink);background:var(--ink)}
 .gauge i{display:block;height:100%;background:repeating-linear-gradient(90deg,#fff 0 6px,#d9d4e4 6px 8px);transition:width .4s steps(8)}
+/* cuadro amarillo en el 50 %: la meta */
+.fighter .gauge{position:relative}
+.fighter .gauge::after{content:"";position:absolute;left:calc(50% - 3px);top:0;bottom:0;width:6px;background:var(--sun);border:solid var(--ink);border-width:0 2px}
 .boss{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:0 8px}
 .boss .gauge{grid-column:auto;background:#443a55}.boss .gauge i{background:var(--sun)}
 .boss small{grid-column:auto}
@@ -85,8 +88,8 @@ canvas{display:block;image-rendering:pixelated}
 <div class="left">
 <section class="arena" data-label="arena">
   <div class="hud">
-    <div class="fighter p1"><input id="nameP1" maxlength="18"><output id="pctP1"></output><div class="gauge"><i id="energyP1"></i></div><small id="infoP1"></small></div>
-    <div class="fighter p2"><input id="nameP2" maxlength="18"><output id="pctP2"></output><div class="gauge"><i id="energyP2"></i></div><small id="infoP2"></small></div>
+    <div class="fighter p1"><input id="nameP1" maxlength="18"><output id="pctP1"></output><div class="gauge"><i id="loadP1"></i></div><small id="infoP1"></small></div>
+    <div class="fighter p2"><input id="nameP2" maxlength="18"><output id="pctP2"></output><div class="gauge"><i id="loadP2"></i></div><small id="infoP2"></small></div>
     <div class="boss"><small data-t="mountainName"></small><div class="gauge"><i id="bossBar"></i></div><small id="bossInfo"></small></div>
   </div>
   <div class="stage">
@@ -252,7 +255,7 @@ const TEXT = {
     person: n => `Persona ${n}`, kid: n => `Peque ${n}`, percent: n => `${n} %`,
     subtitle: n => "Reparto del hogar" + (n ? ` con ${n} ${n === 1 ? "peque" : "peques"}` : ""),
     castBtn: "Personajes y peques", helpBtn: "Cómo funciona", mountainName: "Montaña de tareas",
-    load: (pts, energy) => `${pts} puntos de carga. Energía: ${energy}`,
+    load: pts => `${pts} puntos de carga`,
     covered: "todo cubierto",
     question: "¿Quién se la queda?", intro: "Puntos por desgaste: 10 si es diaria o física, 4 si es semanal o mental, 1 si es puntual. Pulsa otra vez una opción para quitarla, o un filtro para plegar la lista.",
     all: "Todas", both: "A medias", notOurs: "Otros", weights: { 1: "Puntual", 4: "Semanal o mental", 10: "Diaria o física" },
@@ -297,7 +300,7 @@ const TEXT = {
     tasks: { 13: "Rutina de mañana y vestir al peque", 14: "Baño e higiene del peque", 30: "Rutina de dormir del peque", 10: "Cocinar comidas y cenas diarias", 1: "Ordenar y recoger la casa a diario", 12: "Fregar platos, poner y vaciar lavavajillas", 15: "Llevar al colegio / guardería", 31: "Recoger del colegio / guardería", 16: "Juego activo, parque y supervisión diaria", 11: "Preparar desayunos, almuerzos y meriendas", 2: "Limpieza general (baños, suelos, cocina, polvo)", 3: "Lavadoras, tender y doblar ropa", 8: "Planificar menús semanales y lista de compra", 9: "Hacer la compra semanal / supermercado", 17: "Deberes, mochila y comunicación con colegio", 20: "Pediatra, vacunas y cuidado cuando enferma", 18: "Actividades extraescolares y cumpleaños", 6: "Sacar basura y gestionar reciclaje", 5: "Cambiar sábanas y toallas", 4: "Planchar y guardar ropa en armarios", 19: "Ropa y calzado del peque (tallas, cambio de temporada)", 29: "Reposición de básicos (papel, farmacia, limpieza)", 21: "Regar y cuidar plantas de interior / terraza", 7: "Limpieza profunda (cristales, horno, nevera)", 26: "Facturas, recibos, impuestos y presupuesto", 28: "Regalos familiares, eventos y vacaciones", 22: "Reparaciones del hogar y bricolaje", 24: "Coche: limpieza, repostaje, taller e ITV", 27: "Seguros (hogar, coche, salud) y trámites", 23: "Mantenimiento de electrodomésticos y calderas", 25: "Ordenar trastero, altillos y donaciones" },
     help: `Carga: los puntos de las tareas de cada persona. Si van a medias, la mitad para cada una.
 
-Energía: 100 % si llevas la mitad de la carga o menos. Por encima, baja 2 puntos por cada punto de más. Al principio baja más despacio.
+Barra: qué parte del total lleva cada persona. El cuadro amarillo marca la mitad: lo ideal es quedarse cerca.
 
 Montaña: las tareas que nadie ha cogido. Desaparece cuando todo está cubierto. Para ganar, además, nadie puede pasar del 55 % de la carga.
 
@@ -313,7 +316,7 @@ Guardar: se guarda solo en este aparato. No se sincroniza: si cambiáis algo, vu
     person: n => `Persona ${n}`, kid: n => `Menut ${n}`, percent: n => `${n} %`,
     subtitle: n => "Repartiment de la llar" + (n ? ` amb ${n} ${n === 1 ? "menut" : "menuts"}` : ""),
     castBtn: "Personatges i menuts", helpBtn: "Com funciona", mountainName: "Muntanya de tasques",
-    load: (pts, energy) => `${pts} punts de càrrega. Energia: ${energy}`,
+    load: pts => `${pts} punts de càrrega`,
     covered: "tot cobert",
     question: "Qui se la queda?", intro: "Punts per desgast: 10 si és diària o física, 4 si és setmanal o mental, 1 si és puntual. Torna a prémer una opció per treure-la, o un filtre per plegar la llista.",
     all: "Totes", both: "A mitges", notOurs: "Altres", weights: { 1: "Puntual", 4: "Setmanal o mental", 10: "Diària o física" },
@@ -358,7 +361,7 @@ Guardar: se guarda solo en este aparato. No se sincroniza: si cambiáis algo, vu
     tasks: { 13: "Rutina del matí i vestir el menut", 14: "Bany i higiene del menut", 30: "Rutina d'anar a dormir del menut", 10: "Cuinar dinars i sopars diaris", 1: "Endreçar i recollir la casa cada dia", 12: "Rentar plats, posar i buidar el rentaplats", 15: "Portar a l'escola / escola bressol", 31: "Recollir de l'escola / escola bressol", 16: "Joc actiu, parc i supervisió diària", 11: "Preparar esmorzars i berenars", 2: "Neteja general (banys, terres, cuina, pols)", 3: "Rentadores, estendre i plegar roba", 8: "Planificar menús setmanals i llista de la compra", 9: "Fer la compra setmanal / supermercat", 17: "Deures, motxilla i comunicació amb l'escola", 20: "Pediatre, vacunes i cura quan està malalt", 18: "Activitats extraescolars i aniversaris", 6: "Treure les escombraries i reciclar", 5: "Canviar llençols i tovalloles", 4: "Planxar i desar la roba als armaris", 19: "Roba i calçat del menut (talles, canvi de temporada)", 29: "Reposició de bàsics (paper, farmàcia, neteja)", 21: "Regar i cuidar plantes d'interior / terrassa", 7: "Neteja a fons (vidres, forn, nevera)", 26: "Factures, rebuts, impostos i pressupost", 28: "Regals familiars, celebracions i vacances", 22: "Reparacions de la llar i bricolatge", 24: "Cotxe: neteja, benzina, taller i ITV", 27: "Assegurances (llar, cotxe, salut) i tràmits", 23: "Manteniment d'electrodomèstics i calderes", 25: "Endreçar traster, altells i donacions" },
     help: `Càrrega: els punts de les tasques de cada persona. Si van a mitges, la meitat per a cadascuna.
 
-Energia: 100 % si portes la meitat de la càrrega o menys. Per sobre, baixa 2 punts per cada punt de més. Al principi baixa més a poc a poc.
+Barra: quina part del total porta cada persona. El quadre groc marca la meitat: l'ideal és quedar-s'hi a prop.
 
 Muntanya: les tasques que ningú ha agafat. Desapareix quan tot està cobert. Per guanyar, a més, ningú pot passar del 55 % de la càrrega.
 
@@ -374,7 +377,7 @@ Desar: es desa sol en aquest aparell. No se sincronitza: si canvieu alguna cosa,
     person: n => `Person ${n}`, kid: n => `Kid ${n}`, percent: n => `${n}%`,
     subtitle: n => "Sharing the housework" + (n ? ` with ${n} ${n === 1 ? "kid" : "kids"}` : ""),
     castBtn: "Characters and kids", helpBtn: "How it works", mountainName: "Chore mountain",
-    load: (pts, energy) => `${pts} load points. Energy: ${energy}`,
+    load: pts => `${pts} load points`,
     covered: "all covered",
     question: "Who's taking it?", intro: "Points by effort: 10 for daily or physical, 4 for weekly or mental, 1 for one-offs. Tap an option again to clear it, or a filter to fold the list.",
     all: "All", both: "Shared", notOurs: "Others", weights: { 1: "One-off", 4: "Weekly or mental", 10: "Daily or physical" },
@@ -419,7 +422,7 @@ Desar: es desa sol en aquest aparell. No se sincronitza: si canvieu alguna cosa,
     tasks: { 13: "Morning routine and getting the kid dressed", 14: "Bath and hygiene", 30: "Bedtime routine", 10: "Cooking daily lunches and dinners", 1: "Daily tidying up", 12: "Washing up, loading and emptying the dishwasher", 15: "School / nursery drop-off", 31: "School / nursery pick-up", 16: "Active play, park and daily supervision", 11: "Making breakfasts and snacks", 2: "General cleaning (bathrooms, floors, kitchen, dust)", 3: "Laundry: washing, hanging and folding", 8: "Planning weekly menus and shopping list", 9: "Weekly shop / supermarket", 17: "Homework, school bag and school messages", 20: "Doctor, vaccines and sick days", 18: "Activities and birthday parties", 6: "Taking out rubbish and recycling", 5: "Changing sheets and towels", 4: "Ironing and putting clothes away", 19: "Kid's clothes and shoes (sizes, new season)", 29: "Restocking basics (paper, pharmacy, cleaning)", 21: "Watering and caring for plants", 7: "Deep cleaning (windows, oven, fridge)", 26: "Bills, taxes and budget", 28: "Family gifts, events and holidays", 22: "Home repairs and DIY", 24: "Car: cleaning, fuel, garage and inspection", 27: "Insurance (home, car, health) and paperwork", 23: "Appliance and boiler maintenance", 25: "Sorting storage and donations" },
     help: `Load: the points of each person's chores. Shared ones count half for each.
 
-Energy: 100% if you carry half the load or less. Above that, it drops 2 points for every extra point. It drops more slowly at first.
+Bar: each person's part of the total. The yellow square is the halfway point: ideally you both stay close to it.
 
 Mountain: the chores nobody has taken. It disappears once everything is covered. To win, nobody can carry more than 55% of the load either.
 
@@ -987,9 +990,8 @@ function refreshTips(startAt = 0) { tips = suggestionsFor(balance); tipIndex = s
 function renderHud() {
   for (const [who, n] of [["p1", "P1"], ["p2", "P2"]]) {
     $("pct" + n).textContent = balance.assigned ? balance.pct[who] + "%" : "–";
-    const energy = Math.round(Math.min(100, 100 - (balance.felt[who] - 50) * 2));
-    $("energy" + n).style.width = energy + "%";
-    $("info" + n).textContent = T.load(balance.pts[who].toLocaleString(lang), T.percent(energy));
+    $("load" + n).style.width = (balance.assigned ? balance.pct[who] : 0) + "%";
+    $("info" + n).textContent = T.load(balance.pts[who].toLocaleString(lang));
   }
   const life = Math.ceil(balance.mountain * 100 - .1);
   $("bossBar").style.width = life + "%"; $("bossInfo").textContent = life ? `${T.percent(life)}, ${T.left(balance.pendingCount).toLowerCase()}` : T.covered;
